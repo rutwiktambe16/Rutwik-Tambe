@@ -122,8 +122,8 @@
     document.body.classList.remove("is-loading");
     heroName?.classList.add("is-inview");
     window.setTimeout(() => opener?.remove(), 950);
-    // Start rolling only after the opener lifts so "AI Artist" stays fully readable first
-    window.setTimeout(() => startRoleRoller(), 450);
+    // Start rolling smoothly once the opener lifts and "AI Artist" has a brief readable beat
+    startRoleRoller();
   }
   if (opener && !prefersReduced) window.setTimeout(openCurtains, 1980);
   else openCurtains();
@@ -170,26 +170,31 @@
     window.addEventListener("resize", syncRoleUnderline, { passive: true });
     if (!prefersReduced && baseCount > 1) {
       let rollerTimer = null;
+      const stepRole = () => {
+        if (document.hidden) return;
+        if (isResetting) snapBackToStart();
+        roleIdx += 1;
+        rollerTrack.style.transform = `translateY(-${roleIdx * 1.55}em)`;
+        syncRoleUnderline();
+        if (roleIdx === baseCount) {
+          isResetting = true;
+          window.setTimeout(snapBackToStart, 820);
+        }
+      };
       rollerTrack.addEventListener("transitionend", (e) => {
         if (e.propertyName === "transform" && roleIdx === baseCount) snapBackToStart();
       });
       startRoleRoller = () => {
         if (rollerTimer) return;
-        rollerTimer = window.setInterval(() => {
-          if (document.hidden) return;
-          if (isResetting) snapBackToStart();
-          roleIdx += 1;
-          rollerTrack.style.transform = `translateY(-${roleIdx * 1.55}em)`;
-          syncRoleUnderline();
-          if (roleIdx === baseCount) {
-            isResetting = true;
-            window.setTimeout(snapBackToStart, 820);
-          }
-        }, 2400);
+        // Shorter first beat (~1.5s after reveal begins) so AI Artist reads cleanly without lingering
+        rollerTimer = window.setTimeout(() => {
+          stepRole();
+          rollerTimer = window.setInterval(stepRole, 2400);
+        }, 1500);
       };
       // If opener already ran before this block initialized, start now
       if (!document.body.classList.contains("is-loading")) {
-        window.setTimeout(startRoleRoller, 450);
+        startRoleRoller();
       }
     }
   }
