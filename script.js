@@ -272,22 +272,43 @@
   const allSectionIds = ["hero", "premiere", "ai-motion", "ai-films", "ai-ads", "services", "about", "contact"];
   const allSections = allSectionIds.map((id) => document.getElementById(id)).filter(Boolean);
 
+  let sectionMetrics = [];
+  let maxScroll = 1;
+  function measureSections() {
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    sectionMetrics = allSections.map((s) => ({ id: s.id, top: s.offsetTop }));
+  }
+  window.addEventListener("resize", measureSections, { passive: true });
+  window.addEventListener("load", measureSections, { once: true });
+  measureSections();
+
+  let scrollTicking = false;
   function updateChrome(scrollY) {
     header?.classList.toggle("is-scrolled", scrollY > 40);
     if (progressBar) {
-      const docH = document.documentElement.scrollHeight - window.innerHeight;
-      progressBar.style.width = `${docH > 0 ? Math.min(100, (scrollY / docH) * 100).toFixed(2) : 0}%`;
+      progressBar.style.width = `${Math.min(100, (scrollY / maxScroll) * 100).toFixed(2)}%`;
     }
     const marker = scrollY + window.innerHeight * 0.4;
     let activeId = "hero";
-    allSections.forEach((s) => { if (s.offsetTop <= marker) activeId = s.id; });
+    for (let i = 0; i < sectionMetrics.length; i++) {
+      if (sectionMetrics[i].top <= marker) activeId = sectionMetrics[i].id;
+    }
     navLinks.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === `#${activeId}`));
     mmDots.forEach((d) => d.classList.toggle("is-active", d.dataset.section === activeId));
   }
-  window.addEventListener("scroll", () => updateChrome(window.scrollY || 0), { passive: true });
+  const onScrollChrome = () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      updateChrome(window.scrollY || 0);
+      scrollTicking = false;
+    });
+  };
+  window.addEventListener("scroll", onScrollChrome, { passive: true });
   updateChrome(0);
 
   let lenisInstance = null;
+  let pendingReveals = Array.from(document.querySelectorAll(".clip-reveal, .reveal-up, .kinetic-heading, .scrub-title"));
 
   function revealSectionNow(targetEl) {
     if (!targetEl) return;
@@ -295,6 +316,7 @@
     targetEl.querySelectorAll(".clip-reveal, .reveal-up, .kinetic-heading, .scrub-title").forEach((el) => {
       el.classList.add("is-inview");
     });
+    pendingReveals = pendingReveals.filter((el) => !el.classList.contains("is-inview"));
     if (window.gsap) {
       const innerEls = targetEl.querySelectorAll(
         ".premiere-header, .premiere-screen, .monitor-shell, .motion-clip-bar, .filmstrip-accordion .acc-cell, .film-media-wrap, .film-editorial-copy, .ads-monolith-card, .ads-monolith-copy > *, .ads-monolith-media, .service-card, .about-portrait-col, .about-body p, .cred-card, .about-skills-chips li, .contact-card, .magnetic-orb, .channel-block, .brief-form, .char-inner, .word-inner"
@@ -305,13 +327,34 @@
   }
 
   function flushVisibleReveals() {
+    if (!pendingReveals.length) return;
     const vh = window.innerHeight || 900;
-    document.querySelectorAll(".clip-reveal, .reveal-up, .kinetic-heading, .scrub-title").forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.top < vh * 0.96) el.classList.add("is-inview");
-    });
+    const keep = [];
+    for (let i = 0; i < pendingReveals.length; i++) {
+      const el = pendingReveals[i];
+      if (el.classList.contains("is-inview")) continue;
+      if (el.getBoundingClientRect().top < vh * 0.96) el.classList.add("is-inview");
+      else keep.push(el);
+    }
+    pendingReveals = keep;
   }
-  window.addEventListener("scroll", flushVisibleReveals, { passive: true });
+  window.addEventListener("scroll", () => { if (pendingReveals.length) requestAnimationFrame(flushVisibleReveals); }, { passive: true });
+
+  // Auto-pause off-screen looping videos to keep GPU scrolling silky smooth on desktop & mobile
+  if ("IntersectionObserver" in window) {
+    const bgVideos = document.querySelectorAll(".hero-video-bg video, #motionMainVideo, .ads-live-video");
+    const vidObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        const vid = entry.target;
+        if (entry.isIntersecting) {
+          vid.play().catch(() => {});
+        } else {
+          vid.pause();
+        }
+      });
+    }, { threshold: 0.05, rootMargin: "120px 0px" });
+    bgVideos.forEach((v) => vidObserver.observe(v));
+  }
   window.addEventListener("hashchange", () => {
     const id = window.location.hash.slice(1);
     const target = id ? document.getElementById(id) : null;
@@ -373,23 +416,8 @@
     revealOnce(".premiere-header", { y: 30, opacity: 0 }, "#premiere", "top 92%", 0, 0.75);
     revealOnce(".premiere-screen", { y: 40, scale: 0.94, opacity: 0 }, ".premiere-screen", "top 95%", 0, 0.88);
 
-    // 2. AI Motion Graphics — smooth 3D cinema rise + staggered clip thumbnails
-    const monitorShell = document.querySelector(".monitor-shell");
-    if (monitorShell) {
-      monitorShell.classList.remove("clip-reveal");
-      gsap.fromTo(
-        monitorShell,
-        { scale: 0.9, rotateX: 9, opacity: 0.25, y: 48 },
-        {
-          scale: 1,
-          rotateX: 0,
-          opacity: 1,
-          y: 0,
-          ease: "power3.out",
-          scrollTrigger: { trigger: "#ai-motion", start: "top 90%", end: "top 28%", scrub: 0.7 },
-        }
-      );
-    }
+    // 2. AI Motion Graphics — smooth lightweight rise + staggered clip thumbnails (no heavy scrub on live video)
+    revealOnce(".monitor-shell", { y: 40, scale: 0.95, opacity: 0 }, "#ai-motion", "top 92%", 0, 0.85);
     revealOnce(".motion-clip-bar", { y: 22, opacity: 0 }, ".motion-clip-bar", "top 96%", 0, 0.65);
     revealOnce(".filmstrip-accordion .acc-cell", { y: 24, scale: 0.9, opacity: 0 }, ".filmstrip-accordion", "top 96%", 0.08, 0.62);
 
@@ -424,13 +452,14 @@
     revealOnce(".channel-block", { x: -24, opacity: 0 }, ".contact-grid", "top 94%", 0.08, 0.68);
     revealOnce(".brief-form", { x: isDesktop ? 24 : 0, y: isDesktop ? 0 : 24, opacity: 0 }, ".contact-grid", "top 94%", 0, 0.74);
 
-    // Lenis smooth inertial scrolling hookup
+    // Lenis smooth inertial scrolling hookup (silky desktop wheel with zero double-easing)
     if (typeof window.Lenis === "function") {
-      lenisInstance = new window.Lenis({ duration: 1.12, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-      lenisInstance.on("scroll", () => { ScrollTrigger.update(); flushVisibleReveals(); });
+      lenisInstance = new window.Lenis({ duration: 0.95, lerp: 0.1, smoothWheel: true });
+      lenisInstance.on("scroll", () => { ScrollTrigger.update(); if (pendingReveals.length) flushVisibleReveals(); });
       gsap.ticker.add((time) => lenisInstance.raf(time * 1000));
       gsap.ticker.lagSmoothing(0);
     }
+    measureSections();
     ScrollTrigger.refresh();
     // If opened directly with a #hash (e.g. /#about), reveal that section right away
     if (window.location.hash) {
