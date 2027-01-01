@@ -1798,12 +1798,28 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
 
 /* ---------- Discipline Marquee ---------- */
 .cinema-marquee { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding-block: 1.1rem; overflow: hidden; background: rgba(13, 13, 17, 0.72); }
+.monitor-screen .motion-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.22s ease;
+}
+.monitor-screen .motion-layer.is-active {
+  opacity: 1;
+  z-index: 2;
+}
+
 .marquee-track {
   display: flex;
   align-items: center;
-  gap: 2.6rem;
+  gap: 0;
   width: max-content;
-  animation: giantScroll 28s linear infinite;
+  animation: marqueeLoop 36s linear infinite;
   font-family: var(--font-display);
   font-style: normal;
   font-weight: 600;
@@ -1812,6 +1828,18 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
   text-transform: uppercase;
   color: var(--ink-muted);
   white-space: nowrap;
+  will-change: transform;
+}
+.marquee-group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 2.6rem;
+  padding-right: 2.6rem;
+}
+@keyframes marqueeLoop {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
 }
 .marquee-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
 

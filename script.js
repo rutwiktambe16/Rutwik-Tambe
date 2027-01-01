@@ -154,9 +154,8 @@
     }
   }
 
-  /* ---------- 5. AI Motion Graphics Monitor Switcher (Iris Wipe) ----------
-     Order: Claude AI -> OTT Play -> Toing -> Atomic Habits (no names!) */
-  const motionVideo = document.getElementById("motionMainVideo");
+  /* ---------- 5. AI Motion Graphics Monitor Switcher (Instant Zero-Flash Preloaded Layers) ---------- */
+  const motionLayers = Array.from(document.querySelectorAll(".motion-layer"));
   const motionBtn = document.getElementById("motionScreenBtn");
   const motionWipe = document.getElementById("motionWipe");
   const motionAmbient = document.getElementById("monitorAmbient");
@@ -171,30 +170,34 @@
   let motionIdx = 0;
 
   function switchMotionClip(next) {
-    if (!motionClips.length || !motionVideo) return;
+    if (!motionClips.length || !motionLayers.length) return;
+    const prevIdx = motionIdx;
     motionIdx = (next + motionClips.length) % motionClips.length;
+    if (prevIdx === motionIdx) return;
+
     const clip = motionClips[motionIdx];
     const num = String(motionIdx + 1).padStart(2, "0");
+    const prevVid = motionLayers[prevIdx];
+    const nextVid = motionLayers[motionIdx];
 
-    motionWipe?.classList.add("is-flashing");
-    motionClipBar?.classList.add("is-swapping");
-    window.setTimeout(() => {
-      motionVideo.src = clip.videoSrc;
-      motionVideo.poster = clip.posterSrc;
-      if (motionBtn) motionBtn.dataset.playerId = clip.id;
-      if (motionCounter) motionCounter.textContent = `${num} / 0${motionClips.length}`;
-      if (motionSlotLabel) motionSlotLabel.textContent = num;
-      if (motionClipTitle && clip.title) motionClipTitle.textContent = clip.title;
-      if (motionClipDesc && clip.caption) motionClipDesc.textContent = clip.caption;
-      if (motionAmbient && clip.glow) {
-        motionAmbient.style.background = `radial-gradient(ellipse, ${clip.glow}, transparent 70%)`;
-      }
-      motionVideo.play().catch(() => {});
-      window.setTimeout(() => {
-        motionWipe?.classList.remove("is-flashing");
-        motionClipBar?.classList.remove("is-swapping");
-      }, 90);
-    }, 240);
+    if (nextVid) {
+      nextVid.currentTime = 0;
+      nextVid.classList.add("is-active");
+      nextVid.play().catch(() => {});
+    }
+    if (prevVid) {
+      prevVid.classList.remove("is-active");
+      prevVid.pause();
+    }
+
+    if (motionBtn) motionBtn.dataset.playerId = clip.id;
+    if (motionCounter) motionCounter.textContent = `${num} / 0${motionClips.length}`;
+    if (motionSlotLabel) motionSlotLabel.textContent = num;
+    if (motionClipTitle && clip.title) motionClipTitle.textContent = clip.title;
+    if (motionClipDesc && clip.caption) motionClipDesc.textContent = clip.caption;
+    if (motionAmbient && clip.glow) {
+      motionAmbient.style.background = `radial-gradient(ellipse, ${clip.glow}, transparent 70%)`;
+    }
 
     stripCells.forEach((cell, idx) => {
       const on = idx === motionIdx;
@@ -342,10 +345,12 @@
 
   // Auto-pause off-screen looping videos to keep GPU scrolling silky smooth on desktop & mobile
   if ("IntersectionObserver" in window) {
-    const bgVideos = document.querySelectorAll(".hero-video-bg video, #motionMainVideo, .ads-live-video");
+    const bgTargets = document.querySelectorAll(".hero-video-bg video, #motionScreenBtn, .ads-live-video");
     const vidObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        const vid = entry.target;
+        const el = entry.target;
+        const vid = el.id === "motionScreenBtn" ? motionLayers[motionIdx] : el;
+        if (!vid) return;
         if (entry.isIntersecting) {
           vid.play().catch(() => {});
         } else {
@@ -353,7 +358,7 @@
         }
       });
     }, { threshold: 0.05, rootMargin: "120px 0px" });
-    bgVideos.forEach((v) => vidObserver.observe(v));
+    bgTargets.forEach((v) => vidObserver.observe(v));
   }
   window.addEventListener("hashchange", () => {
     const id = window.location.hash.slice(1);

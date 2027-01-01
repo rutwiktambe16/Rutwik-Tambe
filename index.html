@@ -300,20 +300,47 @@
             <span class="vf vf-br" aria-hidden="true"></span>
 
             <video
-              id="motionMainVideo"
+              class="motion-layer is-active"
+              data-clip-idx="0"
               src="assets/videos/claude-ai.mp4"
-              poster="assets/posters/claude-ai.jpg"
               autoplay
               muted
               loop
               playsinline
-              preload="metadata"
+              preload="auto"
+            ></video>
+            <video
+              class="motion-layer"
+              data-clip-idx="1"
+              src="assets/videos/ott-play.mp4"
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+            <video
+              class="motion-layer"
+              data-clip-idx="2"
+              src="assets/videos/toing.mp4"
+              muted
+              loop
+              playsinline
+              preload="auto"
+            ></video>
+            <video
+              class="motion-layer"
+              data-clip-idx="3"
+              src="assets/videos/atomic-habits.mp4"
+              muted
+              loop
+              playsinline
+              preload="auto"
             ></video>
             <div class="monitor-wipe" id="motionWipe" aria-hidden="true"></div>
             <div class="monitor-scrim"></div>
 
             <div class="monitor-hud">
-              <span class="monitor-rec"><i class="rec-dot"></i> REEL <span id="motionSlotLabel">01</span></span>
+              <span class="monitor-rec"><i class="rec-dot"></i> VIDEO <span id="motionSlotLabel">01</span></span>
               <span class="watch-pill">Watch With Sound ↗</span>
             </div>
           </button>
@@ -592,17 +619,37 @@
       </div>
     </section>
 
-    <!-- Scrolling Marquee -->
+    <!-- Scrolling Marquee (Mathematically Seamless Infinite Loop) -->
     <div class="cinema-marquee" aria-hidden="true">
       <div class="marquee-track">
-        <span>AI Motion Graphics</span><i class="marquee-dot"></i>
-        <span>AI Films</span><i class="marquee-dot"></i>
-        <span>AI Ads</span><i class="marquee-dot"></i>
-        <span>Creative Direction</span><i class="marquee-dot"></i>
-        <span>AI Motion Graphics</span><i class="marquee-dot"></i>
-        <span>AI Films</span><i class="marquee-dot"></i>
-        <span>AI Ads</span><i class="marquee-dot"></i>
-        <span>Creative Direction</span><i class="marquee-dot"></i>
+        <div class="marquee-group">
+          <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+          <span>AI Films</span><i class="marquee-dot"></i>
+          <span>AI Ads</span><i class="marquee-dot"></i>
+          <span>Creative Direction</span><i class="marquee-dot"></i>
+          <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+          <span>AI Films</span><i class="marquee-dot"></i>
+          <span>AI Ads</span><i class="marquee-dot"></i>
+          <span>Creative Direction</span><i class="marquee-dot"></i>
+          <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+          <span>AI Films</span><i class="marquee-dot"></i>
+          <span>AI Ads</span><i class="marquee-dot"></i>
+          <span>Creative Direction</span><i class="marquee-dot"></i>
+        </div>
+        <div class="marquee-group" aria-hidden="true">
+          <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+          <span>AI Films</span><i class="marquee-dot"></i>
+          <span>AI Ads</span><i class="marquee-dot"></i>
+          <span>Creative Direction</span><i class="marquee-dot"></i>
+          <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+          <span>AI Films</span><i class="marquee-dot"></i>
+          <span>AI Ads</span><i class="marquee-dot"></i>
+          <span>Creative Direction</span><i class="marquee-dot"></i>
+          <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+          <span>AI Films</span><i class="marquee-dot"></i>
+          <span>AI Ads</span><i class="marquee-dot"></i>
+          <span>Creative Direction</span><i class="marquee-dot"></i>
+        </div>
       </div>
     </div>
 
