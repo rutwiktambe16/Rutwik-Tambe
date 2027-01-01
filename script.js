@@ -128,10 +128,18 @@
   const rollerTrack = document.getElementById("rollerTrack");
   const rollerUnderline = document.getElementById("rollerUnderline");
   const rollerPrefix = document.getElementById("rollerPrefix");
-  if (rollerTrack) {
+  if (rollerTrack && rollerTrack.children.length > 0) {
+    const baseCount = rollerTrack.children.length;
+    if (!prefersReduced && baseCount > 1) {
+      const cloneFirst = rollerTrack.children[0].cloneNode(true);
+      cloneFirst.setAttribute("aria-hidden", "true");
+      rollerTrack.appendChild(cloneFirst);
+    }
+
     let roleIdx = 0;
+    let isResetting = false;
     const syncRoleUnderline = () => {
-      const active = rollerTrack.children[roleIdx];
+      const active = rollerTrack.children[roleIdx % rollerTrack.children.length];
       if (!active) return;
       if (rollerPrefix) {
         const text = (active.textContent || "").trim();
@@ -142,14 +150,34 @@
         rollerUnderline.style.width = `${Math.ceil(w)}px`;
       }
     };
+
+    const snapBackToStart = () => {
+      if (!isResetting) return;
+      isResetting = false;
+      rollerTrack.style.transition = "none";
+      roleIdx = 0;
+      rollerTrack.style.transform = "translateY(0)";
+      void rollerTrack.offsetHeight;
+      rollerTrack.style.transition = "";
+    };
+
     syncRoleUnderline();
     document.fonts?.ready?.then(syncRoleUnderline);
     window.addEventListener("resize", syncRoleUnderline, { passive: true });
-    if (!prefersReduced) {
+    if (!prefersReduced && baseCount > 1) {
+      rollerTrack.addEventListener("transitionend", (e) => {
+        if (e.propertyName === "transform" && roleIdx === baseCount) snapBackToStart();
+      });
       window.setInterval(() => {
-        roleIdx = (roleIdx + 1) % rollerTrack.children.length;
+        if (document.hidden) return;
+        if (isResetting) snapBackToStart();
+        roleIdx += 1;
         rollerTrack.style.transform = `translateY(-${roleIdx * 1.55}em)`;
         syncRoleUnderline();
+        if (roleIdx === baseCount) {
+          isResetting = true;
+          window.setTimeout(snapBackToStart, 820);
+        }
       }, 2400);
     }
   }
