@@ -186,11 +186,11 @@
       });
       startRoleRoller = () => {
         if (rollerTimer) return;
-        // Shorter first beat (~1.5s after reveal begins) so AI Artist reads cleanly without lingering
+        // Shorter first beat (~1s after reveal begins) so AI Artist reads cleanly without lingering
         rollerTimer = window.setTimeout(() => {
           stepRole();
           rollerTimer = window.setInterval(stepRole, 2400);
-        }, 1500);
+        }, 1000);
       };
       // If opener already ran before this block initialized, start now
       if (!document.body.classList.contains("is-loading")) {
