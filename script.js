@@ -29,7 +29,20 @@
     if (pImg && profile.portraitSrc) pImg.src = profile.portraitSrc;
   }
 
-  /* ---------- 2. Split Text Helpers (Chars & Words) ---------- */
+  /* ---------- 2. Split Text Helpers (Chars & Words with Explicit Word Gaps) ---------- */
+  function makeSpace() {
+    const sp = document.createElement("span");
+    sp.className = "split-space";
+    sp.setAttribute("aria-hidden", "true");
+    sp.textContent = " ";
+    return sp;
+  }
+
+  function trimEdgeSpaces(el) {
+    while (el.firstChild && el.firstChild.classList?.contains("split-space")) el.firstChild.remove();
+    while (el.lastChild && el.lastChild.classList?.contains("split-space")) el.lastChild.remove();
+  }
+
   function splitAnyChars(container) {
     let idx = 0;
     const walk = (node) => {
@@ -39,7 +52,7 @@
           child.textContent.split(/(\s+)/).forEach((chunk) => {
             if (!chunk) return;
             if (/^\s+$/.test(chunk)) {
-              frag.appendChild(document.createTextNode(chunk));
+              frag.appendChild(makeSpace());
             } else {
               const wordKeep = document.createElement("span");
               wordKeep.style.display = "inline-block";
@@ -57,6 +70,7 @@
         } else if (child.nodeType === Node.ELEMENT_NODE) {
           const clone = child.cloneNode(false);
           clone.appendChild(walk(child));
+          trimEdgeSpaces(clone);
           frag.appendChild(clone);
         }
       });
@@ -65,6 +79,7 @@
     const out = walk(container);
     container.innerHTML = "";
     container.appendChild(out);
+    trimEdgeSpaces(container);
   }
 
   function splitWords(el) {
@@ -74,7 +89,7 @@
         if (child.nodeType === Node.TEXT_NODE) {
           child.textContent.split(/(\s+)/).forEach((p) => {
             if (!p) return;
-            if (/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p));
+            if (/^\s+$/.test(p)) frag.appendChild(makeSpace());
             else {
               const w = document.createElement("span"); w.className = "word-wrap";
               const i = document.createElement("span"); i.className = "word-inner"; i.textContent = p;
@@ -82,12 +97,13 @@
             }
           });
         } else if (child.nodeType === Node.ELEMENT_NODE) {
-          const clone = child.cloneNode(false); clone.appendChild(walk(child)); frag.appendChild(clone);
+          const clone = child.cloneNode(false); clone.appendChild(walk(child)); trimEdgeSpaces(clone); frag.appendChild(clone);
         }
       });
       return frag;
     };
     const out = walk(el); el.innerHTML = ""; el.appendChild(out);
+    trimEdgeSpaces(el);
     el.querySelectorAll(".word-inner").forEach((w, idx) => { w.style.transitionDelay = `${idx * 55}ms`; });
   }
 
@@ -271,13 +287,66 @@
   window.addEventListener("scroll", () => updateChrome(window.scrollY || 0), { passive: true });
   updateChrome(0);
 
+  let lenisInstance = null;
+
+  function revealSectionNow(targetEl) {
+    if (!targetEl) return;
+    targetEl.classList.add("is-inview");
+    targetEl.querySelectorAll(".clip-reveal, .reveal-up, .kinetic-heading, .scrub-title").forEach((el) => {
+      el.classList.add("is-inview");
+    });
+    if (window.gsap) {
+      const innerEls = targetEl.querySelectorAll(
+        ".premiere-header, .premiere-screen, .monitor-shell, .motion-clip-bar, .filmstrip-accordion .acc-cell, .film-media-wrap, .film-editorial-copy, .ads-monolith-card, .ads-monolith-copy > *, .ads-monolith-media, .service-card, .about-portrait-col, .about-body p, .cred-card, .about-skills-chips li, .contact-card, .magnetic-orb, .channel-block, .brief-form, .char-inner, .word-inner"
+      );
+      window.gsap.killTweensOf(innerEls);
+      window.gsap.set(innerEls, { opacity: 1, x: 0, y: 0, scale: 1, rotateX: 0, rotateY: 0, clearProps: "transform,clipPath" });
+    }
+  }
+
+  function flushVisibleReveals() {
+    const vh = window.innerHeight || 900;
+    document.querySelectorAll(".clip-reveal, .reveal-up, .kinetic-heading, .scrub-title").forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < vh * 0.96) el.classList.add("is-inview");
+    });
+  }
+  window.addEventListener("scroll", flushVisibleReveals, { passive: true });
+  window.addEventListener("hashchange", () => {
+    const id = window.location.hash.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (target) window.setTimeout(() => revealSectionNow(target), 60);
+  });
+
+  // Smooth offset anchor navigation for header, mobile drawer, minimap, and CTA links
+  document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+    anchor.addEventListener("click", (e) => {
+      const href = anchor.getAttribute("href");
+      if (!href || href === "#") return;
+      const target = document.getElementById(href.slice(1));
+      if (!target) return;
+      e.preventDefault();
+      const offset = href === "#hero" ? 0 : 88;
+      if (lenisInstance) {
+        lenisInstance.scrollTo(target, { offset: -offset, duration: 0.85 });
+      } else {
+        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+      history.replaceState(null, "", href);
+      revealSectionNow(target);
+      window.setTimeout(() => { revealSectionNow(target); flushVisibleReveals(); updateChrome(window.scrollY || 0); }, 420);
+      window.setTimeout(() => { revealSectionNow(target); flushVisibleReveals(); updateChrome(window.scrollY || 0); }, 920);
+    });
+  });
+
   function initScrollChoreography() {
     if (prefersReduced || !window.gsap || !window.ScrollTrigger) return;
     const { gsap, ScrollTrigger } = window;
     gsap.registerPlugin(ScrollTrigger);
 
     // Helper: crisp one-shot slide/pop entrance that releases transform afterward for hover effects
-    const revealOnce = (target, fromVars, trigger, start = "top 86%", stagger = 0, duration = 0.8, ease = "power3.out") => {
+    const revealOnce = (target, fromVars, trigger, start = "top 95%", stagger = 0, duration = 0.78, ease = "power3.out") => {
       const els = gsap.utils.toArray(target);
       if (!els.length) return;
       els.forEach((el) => el.classList.remove("reveal-up", "clip-reveal"));
@@ -301,8 +370,8 @@
     };
 
     // 1. Featured Project (Pujo Elo) — clean slide-up header & soft pop-up film frame
-    revealOnce(".premiere-header", { y: 30, opacity: 0 }, "#premiere", "top 84%", 0, 0.78);
-    revealOnce(".premiere-screen", { y: 44, scale: 0.94, opacity: 0 }, ".premiere-screen", "top 88%", 0, 0.92);
+    revealOnce(".premiere-header", { y: 30, opacity: 0 }, "#premiere", "top 92%", 0, 0.75);
+    revealOnce(".premiere-screen", { y: 40, scale: 0.94, opacity: 0 }, ".premiere-screen", "top 95%", 0, 0.88);
 
     // 2. AI Motion Graphics — smooth 3D cinema rise + staggered clip thumbnails
     const monitorShell = document.querySelector(".monitor-shell");
@@ -310,59 +379,68 @@
       monitorShell.classList.remove("clip-reveal");
       gsap.fromTo(
         monitorShell,
-        { scale: 0.9, rotateX: 9, opacity: 0.2, y: 52 },
+        { scale: 0.9, rotateX: 9, opacity: 0.25, y: 48 },
         {
           scale: 1,
           rotateX: 0,
           opacity: 1,
           y: 0,
           ease: "power3.out",
-          scrollTrigger: { trigger: "#ai-motion", start: "top 84%", end: "top 24%", scrub: 0.75 },
+          scrollTrigger: { trigger: "#ai-motion", start: "top 90%", end: "top 28%", scrub: 0.7 },
         }
       );
     }
-    revealOnce(".motion-clip-bar", { y: 24, opacity: 0 }, ".motion-clip-bar", "top 92%", 0, 0.68);
-    revealOnce(".filmstrip-accordion .acc-cell", { y: 26, scale: 0.9, opacity: 0 }, ".filmstrip-accordion", "top 92%", 0.08, 0.65);
+    revealOnce(".motion-clip-bar", { y: 22, opacity: 0 }, ".motion-clip-bar", "top 96%", 0, 0.65);
+    revealOnce(".filmstrip-accordion .acc-cell", { y: 24, scale: 0.9, opacity: 0 }, ".filmstrip-accordion", "top 96%", 0.08, 0.62);
 
     // 3. AI Films — alternating slide-in (film frame & copy converge from opposite sides)
     if (isDesktop) {
-      revealOnce(".row-left-media .card-left", { x: -58, scale: 0.95, opacity: 0 }, ".row-left-media", "top 84%", 0, 0.88);
-      revealOnce(".row-left-media .film-editorial-copy", { x: 46, opacity: 0 }, ".row-left-media", "top 84%", 0, 0.85);
-      revealOnce(".row-right-media .film-editorial-copy", { x: -46, opacity: 0 }, ".row-right-media", "top 84%", 0, 0.85);
-      revealOnce(".row-right-media .card-right", { x: 58, scale: 0.95, opacity: 0 }, ".row-right-media", "top 84%", 0, 0.88);
+      revealOnce(".row-left-media .card-left", { x: -56, scale: 0.95, opacity: 0 }, ".row-left-media", "top 92%", 0, 0.84);
+      revealOnce(".row-left-media .film-editorial-copy", { x: 44, opacity: 0 }, ".row-left-media", "top 92%", 0, 0.8);
+      revealOnce(".row-right-media .film-editorial-copy", { x: -44, opacity: 0 }, ".row-right-media", "top 92%", 0, 0.8);
+      revealOnce(".row-right-media .card-right", { x: 56, scale: 0.95, opacity: 0 }, ".row-right-media", "top 92%", 0, 0.84);
     } else {
-      revealOnce(".film-media-wrap", { y: 40, scale: 0.94, opacity: 0 }, ".films-editorial-spread", "top 88%", 0.14, 0.82);
-      revealOnce(".film-editorial-copy", { y: 28, opacity: 0 }, ".films-editorial-spread", "top 86%", 0.14, 0.78);
+      revealOnce(".film-media-wrap", { y: 38, scale: 0.94, opacity: 0 }, ".films-editorial-spread", "top 94%", 0.14, 0.8);
+      revealOnce(".film-editorial-copy", { y: 26, opacity: 0 }, ".films-editorial-spread", "top 92%", 0.14, 0.75);
     }
 
     // 4. AI Ads (Denver Perfume Monolith) — dramatic pop-up container + staggered content + right bottle pop
-    revealOnce(".ads-monolith-card", { y: 52, scale: 0.94, opacity: 0 }, "#ai-ads", "top 82%", 0, 0.9);
-    revealOnce(".ads-monolith-copy > *", { x: -26, opacity: 0 }, ".ads-monolith-card", "top 80%", 0.08, 0.72);
-    revealOnce(".ads-monolith-media", { x: 34, scale: 0.92, opacity: 0 }, ".ads-monolith-card", "top 80%", 0, 0.88);
+    revealOnce(".ads-monolith-card", { y: 48, scale: 0.95, opacity: 0 }, "#ai-ads", "top 92%", 0, 0.86);
+    revealOnce(".ads-monolith-copy > *", { x: -24, opacity: 0 }, ".ads-monolith-card", "top 90%", 0.08, 0.7);
+    revealOnce(".ads-monolith-media", { x: 32, scale: 0.92, opacity: 0 }, ".ads-monolith-card", "top 90%", 0, 0.84);
 
     // 5. What I Direct For Brands — staggered 3D pop-up cards
-    revealOnce(".service-card", { y: 42, scale: 0.94, opacity: 0 }, ".services-grid", "top 85%", 0.08, 0.75);
+    revealOnce(".service-card", { y: 38, scale: 0.94, opacity: 0 }, ".services-grid", "top 94%", 0.08, 0.72);
 
     // 6. About Me — portrait photo slides in & pops, bio slides up, credentials & chips pop in sequence
-    revealOnce(".about-portrait-col", { x: isDesktop ? -46 : 0, y: isDesktop ? 16 : 36, scale: 0.92, opacity: 0 }, "#about", "top 82%", 0, 0.92);
-    revealOnce(".about-body p", { y: 24, opacity: 0 }, ".about-copy-col", "top 82%", 0.12, 0.75);
-    revealOnce(".cred-card", { y: 28, scale: 0.93, opacity: 0 }, ".about-credentials", "top 88%", 0.12, 0.72);
-    revealOnce(".about-skills-chips li", { y: 18, scale: 0.86, opacity: 0 }, ".about-skills-chips", "top 92%", 0.06, 0.58, "back.out(1.4)");
+    revealOnce(".about-portrait-col", { x: isDesktop ? -42 : 0, y: isDesktop ? 14 : 34, scale: 0.93, opacity: 0 }, "#about", "top 94%", 0, 0.85);
+    revealOnce(".about-body p", { y: 22, opacity: 0 }, ".about-copy-col", "top 95%", 0.1, 0.7);
+    revealOnce(".cred-card", { y: 26, scale: 0.94, opacity: 0 }, ".about-credentials", "top 96%", 0.1, 0.68);
+    revealOnce(".about-skills-chips li", { y: 16, scale: 0.88, opacity: 0 }, ".about-skills-chips", "top 98%", 0.05, 0.54, "back.out(1.4)");
 
     // 7. Contact — card pop-up, channels slide left, orb pops in, form slides right
-    revealOnce(".contact-card", { y: 42, scale: 0.96, opacity: 0 }, "#contact", "top 86%", 0, 0.88);
-    revealOnce(".magnetic-orb", { scale: 0.62, opacity: 0 }, ".contact-card", "top 82%", 0, 0.78, "back.out(1.5)");
-    revealOnce(".channel-block", { x: -28, opacity: 0 }, ".contact-grid", "top 86%", 0.1, 0.72);
-    revealOnce(".brief-form", { x: isDesktop ? 28 : 0, y: isDesktop ? 0 : 28, opacity: 0 }, ".contact-grid", "top 86%", 0, 0.78);
+    revealOnce(".contact-card", { y: 40, scale: 0.96, opacity: 0 }, "#contact", "top 94%", 0, 0.84);
+    revealOnce(".magnetic-orb", { scale: 0.65, opacity: 0 }, ".contact-card", "top 92%", 0, 0.74, "back.out(1.5)");
+    revealOnce(".channel-block", { x: -24, opacity: 0 }, ".contact-grid", "top 94%", 0.08, 0.68);
+    revealOnce(".brief-form", { x: isDesktop ? 24 : 0, y: isDesktop ? 0 : 24, opacity: 0 }, ".contact-grid", "top 94%", 0, 0.74);
 
     // Lenis smooth inertial scrolling hookup
     if (typeof window.Lenis === "function") {
-      const lenis = new window.Lenis({ duration: 1.12, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      lenisInstance = new window.Lenis({ duration: 1.12, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+      lenisInstance.on("scroll", () => { ScrollTrigger.update(); flushVisibleReveals(); });
+      gsap.ticker.add((time) => lenisInstance.raf(time * 1000));
       gsap.ticker.lagSmoothing(0);
     }
     ScrollTrigger.refresh();
+    // If opened directly with a #hash (e.g. /#about), reveal that section right away
+    if (window.location.hash) {
+      const hashTarget = document.getElementById(window.location.hash.slice(1));
+      if (hashTarget) {
+        revealSectionNow(hashTarget);
+        window.setTimeout(() => revealSectionNow(hashTarget), 300);
+      }
+    }
+    flushVisibleReveals();
   }
 
   // Wait briefly for deferred GSAP/Lenis scripts to register
@@ -379,7 +457,7 @@
       entries.forEach((entry) => {
         if (entry.isIntersecting) { entry.target.classList.add("is-inview"); io.unobserve(entry.target); }
       });
-    }, { threshold: 0.14, rootMargin: "0px 0px -24px 0px" });
+    }, { threshold: 0.02, rootMargin: "0px 0px -8px 0px" });
     reveals.forEach((el) => obs.observe(el));
   } else {
     reveals.forEach((el) => el.classList.add("is-inview"));
@@ -451,12 +529,12 @@
   const copyBtn = document.getElementById("copyEmailBtn");
   const copyLabel = document.getElementById("copyEmailLabel");
   copyBtn?.addEventListener("click", async () => {
-    const email = config.profile?.email || "your.email@domain.com";
+    const email = config.profile?.email || "rutwiktambe16@gmail.com";
     try { await navigator.clipboard.writeText(email); } catch {
       const ta = document.createElement("textarea"); ta.value = email;
       document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
-    if (copyLabel) { copyLabel.textContent = "Copied"; window.setTimeout(() => { copyLabel.textContent = "Copy Address"; }, 2200); }
+    if (copyLabel) { copyLabel.textContent = "COPIED"; window.setTimeout(() => { copyLabel.textContent = "COPY EMAIL"; }, 2000); }
   });
 
   const briefForm = document.getElementById("briefForm");
