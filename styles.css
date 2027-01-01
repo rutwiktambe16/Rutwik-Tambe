@@ -2135,3 +2135,17 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
   .premiere-caption, .monitor-hud { flex-direction: column; align-items: flex-start; gap: 0.55rem; }
   .magnetic-orb { width: 112px; height: 112px; font-size: 0.64rem; }
 }
+
+/* ---------- Sitewide Balanced Word Spacing for Clash Display Headings ---------- */
+/* Clash Display has a narrow native space glyph; open word-spacing cleanly across all titles. */
+.premiere-title { letter-spacing: -0.01em; word-spacing: 0.2em; }
+.motion-clip-title { letter-spacing: 0em; word-spacing: 0.2em; }
+.service-title { letter-spacing: -0.005em; word-spacing: 0.18em; }
+.cred-name { letter-spacing: -0.005em; word-spacing: 0.18em; }
+.mobile-nav a { letter-spacing: 0em; word-spacing: 0.16em; }
+.modal-header-title { letter-spacing: 0em; word-spacing: 0.18em; }
+.giant-marquee-track { letter-spacing: -0.01em; word-spacing: 0.18em; }
+.cat-title .split-space,
+.section-heading .split-space,
+.about-pullquote .split-space,
+.contact-display .split-space { width: 0.3em; min-width: 0.26em; }
