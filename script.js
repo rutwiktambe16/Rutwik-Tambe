@@ -281,13 +281,19 @@
     maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     sectionMetrics = allSections.map((s) => ({ id: s.id, top: s.offsetTop }));
   }
-  window.addEventListener("resize", measureSections, { passive: true });
+  window.addEventListener("resize", () => { measuredScrolledHeaderH = 0; measureSections(); }, { passive: true });
   window.addEventListener("load", measureSections, { once: true });
   measureSections();
 
+  let measuredScrolledHeaderH = 0;
   let scrollTicking = false;
   function updateChrome(scrollY) {
-    header?.classList.toggle("is-scrolled", scrollY > 40);
+    const isScrolled = scrollY > 40;
+    header?.classList.toggle("is-scrolled", isScrolled);
+    if (isScrolled && header) {
+      const h = Math.ceil(header.getBoundingClientRect().height);
+      if (h > 40) measuredScrolledHeaderH = h;
+    }
     if (progressBar) {
       progressBar.style.width = `${Math.min(100, (scrollY / maxScroll) * 100).toFixed(2)}%`;
     }
@@ -296,6 +302,7 @@
     for (let i = 0; i < sectionMetrics.length; i++) {
       if (sectionMetrics[i].top <= marker) activeId = sectionMetrics[i].id;
     }
+    if (maxScroll > 100 && scrollY >= maxScroll - 4) activeId = "contact";
     navLinks.forEach((l) => l.classList.toggle("is-active", l.getAttribute("href") === `#${activeId}`));
     mmDots.forEach((d) => d.classList.toggle("is-active", d.dataset.section === activeId));
   }
@@ -360,13 +367,65 @@
     }, { threshold: 0.05, rootMargin: "120px 0px" });
     bgTargets.forEach((v) => vidObserver.observe(v));
   }
+  function getScrolledHeaderHeight() {
+    if (measuredScrolledHeaderH > 40) return measuredScrolledHeaderH;
+    if (!header) return 64;
+    const h = header.getBoundingClientRect().height;
+    if (header.classList.contains("is-scrolled")) return Math.ceil(h);
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+    return Math.max(56, Math.round(h - 0.66 * rem));
+  }
+
+  function getAnchorContentEl(target) {
+    return (
+      target.querySelector(
+        ".premiere-header, .motion-top-stack, .cat-header, .compact-head, .about-layout, .contact-card"
+      ) || target
+    );
+  }
+
+  function getLayoutDocTop(el) {
+    let top = 0;
+    let node = el;
+    while (node) {
+      top += node.offsetTop || 0;
+      node = node.offsetParent;
+    }
+    return top;
+  }
+
+  function getAnchorScrollY(target) {
+    if (!target || target.id === "hero") return 0;
+    const contentEl = getAnchorContentEl(target);
+    // Use offsetTop chain so transient CSS/GSAP reveal transforms never skew landing position
+    const docTop = getLayoutDocTop(contentEl);
+    const headerH = getScrolledHeaderHeight();
+    const gap = window.innerWidth <= 640 ? 28 : 40;
+    const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    return Math.min(maxY, Math.max(0, Math.round(docTop - headerH - gap)));
+  }
+
+  function scrollToAnchor(target, instant = false) {
+    if (!target) return;
+    revealSectionNow(target);
+    measureSections();
+    const top = getAnchorScrollY(target);
+    if (lenisInstance) {
+      lenisInstance.scrollTo(top, instant ? { immediate: true } : { duration: 0.85 });
+    } else {
+      window.scrollTo({ top, behavior: instant ? "auto" : "smooth" });
+    }
+    window.setTimeout(() => { revealSectionNow(target); flushVisibleReveals(); updateChrome(window.scrollY || 0); }, instant ? 60 : 420);
+    window.setTimeout(() => { revealSectionNow(target); flushVisibleReveals(); updateChrome(window.scrollY || 0); }, instant ? 240 : 920);
+  }
+
   window.addEventListener("hashchange", () => {
     const id = window.location.hash.slice(1);
     const target = id ? document.getElementById(id) : null;
-    if (target) window.setTimeout(() => revealSectionNow(target), 60);
+    if (target) window.setTimeout(() => scrollToAnchor(target, true), 40);
   });
 
-  // Smooth offset anchor navigation for header, mobile drawer, minimap, and CTA links
+  // Smooth uniform anchor navigation for header, mobile drawer, minimap, and CTA links
   document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
     anchor.addEventListener("click", (e) => {
       const href = anchor.getAttribute("href");
@@ -374,17 +433,8 @@
       const target = document.getElementById(href.slice(1));
       if (!target) return;
       e.preventDefault();
-      const offset = href === "#hero" ? 0 : 88;
-      if (lenisInstance) {
-        lenisInstance.scrollTo(target, { offset: -offset, duration: 0.85 });
-      } else {
-        const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - offset);
-        window.scrollTo({ top, behavior: "smooth" });
-      }
+      scrollToAnchor(target, false);
       history.replaceState(null, "", href);
-      revealSectionNow(target);
-      window.setTimeout(() => { revealSectionNow(target); flushVisibleReveals(); updateChrome(window.scrollY || 0); }, 420);
-      window.setTimeout(() => { revealSectionNow(target); flushVisibleReveals(); updateChrome(window.scrollY || 0); }, 920);
     });
   });
 
@@ -466,12 +516,11 @@
     }
     measureSections();
     ScrollTrigger.refresh();
-    // If opened directly with a #hash (e.g. /#about), reveal that section right away
+    // If opened directly with a #hash (e.g. /#about), reveal and align it cleanly below the header
     if (window.location.hash) {
       const hashTarget = document.getElementById(window.location.hash.slice(1));
       if (hashTarget) {
-        revealSectionNow(hashTarget);
-        window.setTimeout(() => revealSectionNow(hashTarget), 300);
+        scrollToAnchor(hashTarget, true);
       }
     }
     flushVisibleReveals();

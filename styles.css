@@ -34,8 +34,9 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; scroll-padding-top: 96px; }
-section[id] { scroll-margin-top: 92px; }
+/* Ensure direct CSS hash jumps leave clean space under the fixed header without double-stacking */
+html { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; overflow-x: clip; scroll-padding-top: 64px; }
+section[id] { scroll-margin-top: 0; }
 body { margin: 0; font-family: var(--font-sans); font-size: 16px; line-height: 1.6; background: var(--bg); color: var(--ink); overflow-x: clip; }
 body.is-loading, body.modal-open, body.drawer-open { overflow: hidden; }
 img { display: block; max-width: 100%; height: auto; }
@@ -1167,7 +1168,7 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
 /* ---------- Shared Category Headers ---------- */
 .category-section {
   position: relative;
-  padding-block: clamp(4.2rem, 7.5vw, 6.5rem);
+  padding-block: clamp(3.5rem, 6vw, 5.2rem);
   border-top: 1px solid var(--line);
   overflow: hidden;
 }
