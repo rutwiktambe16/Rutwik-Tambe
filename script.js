@@ -568,8 +568,13 @@
       else video.pause();
       bumpUI();
     };
+    video._cpAbort?.abort();
+    const ac = new AbortController();
+    video._cpAbort = ac;
+    const sig = { signal: ac.signal };
+
     playBtn?.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
-    video.addEventListener("click", togglePlay);
+    video.addEventListener("click", togglePlay, sig);
     muteBtn?.addEventListener("click", (e) => { e.stopPropagation(); video.muted = !video.muted; syncMute(); bumpUI(); });
     fsBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
@@ -584,19 +589,49 @@
       bumpUI();
     });
     box.addEventListener("pointermove", bumpUI, { passive: true });
-    video.addEventListener("play", syncPlay);
-    video.addEventListener("pause", syncPlay);
-    video.addEventListener("timeupdate", syncTime);
-    video.addEventListener("loadedmetadata", syncTime);
-    video.addEventListener("volumechange", syncMute);
+    video.addEventListener("play", syncPlay, sig);
+    video.addEventListener("pause", syncPlay, sig);
+    video.addEventListener("timeupdate", syncTime, sig);
+    video.addEventListener("loadedmetadata", syncTime, sig);
+    video.addEventListener("volumechange", syncMute, sig);
     syncPlay();
     syncMute();
     bumpUI();
   }
 
+  const modalVideoPool = new Map();
+  let activeModalVid = null;
+
+  function getPooledVideo(item) {
+    if (!item?.videoSrc) return null;
+    if (modalVideoPool.has(item.id)) return modalVideoPool.get(item.id);
+    const v = document.createElement("video");
+    v.src = item.videoSrc;
+    v.playsInline = true;
+    v.preload = "auto";
+    v.controls = false;
+    modalVideoPool.set(item.id, v);
+    return v;
+  }
+
+  function prewarmAdjacent(idx) {
+    if (!allItems.length) return;
+    const prev = allItems[(idx - 1 + allItems.length) % allItems.length];
+    const next = allItems[(idx + 1) % allItems.length];
+    [prev, next].forEach((it) => {
+      const v = getPooledVideo(it);
+      if (v && v.readyState === 0) v.load();
+    });
+  }
+
   function openModal(id, trigger) {
     const idx = allItems.findIndex((i) => i.id === id);
     if (idx === -1 || !modal) return;
+    if (activeModalVid) {
+      activeModalVid._cpAbort?.abort();
+      activeModalVid.pause();
+      activeModalVid = null;
+    }
     activeIndex = idx; lastTrigger = trigger || null;
     const item = allItems[idx];
     if (modalKicker) modalKicker.textContent = item.category || "";
@@ -610,9 +645,6 @@
     if (modalStage) {
       modalStage.innerHTML = `
         <div class="modal-player-box ${cls}">
-          <video autoplay playsinline preload="auto" poster="${item.posterSrc || ""}">
-            <source src="${item.videoSrc || ""}" type="video/mp4" />
-          </video>
           <div class="cp-controls">
             <div class="cp-progress" data-cp="progress" role="slider" aria-label="Seek video">
               <div class="cp-track"><div class="cp-fill" data-cp="fill"></div></div>
@@ -630,12 +662,17 @@
           </div>
         </div>`;
       const box = modalStage.querySelector(".modal-player-box");
-      const vid = modalStage.querySelector("video");
+      const vid = getPooledVideo(item);
       if (box && vid) {
+        vid.currentTime = 0;
+        vid.muted = false;
+        box.prepend(vid);
+        activeModalVid = vid;
         wireCustomPlayer(box, vid);
         vid.play().catch(() => {});
       }
     }
+    prewarmAdjacent(idx);
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
@@ -643,7 +680,11 @@
   }
   function closeModal() {
     if (!modal?.classList.contains("is-open")) return;
-    modal.querySelector("video")?.pause();
+    if (activeModalVid) {
+      activeModalVid._cpAbort?.abort();
+      activeModalVid.pause();
+      activeModalVid = null;
+    }
     modal.classList.remove("is-open");
     modal.setAttribute("aria-hidden", "true");
     document.body.classList.remove("modal-open");
