@@ -2386,3 +2386,5 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
 .section-heading .split-space,
 .about-pullquote .split-space,
 .contact-display .split-space { width: 0.3em; min-width: 0.26em; }
+.contact-display .brief-word { display: inline-block; white-space: nowrap; }
+.contact-display .q-gap { display: inline-block; margin-left: 0.09em; }
