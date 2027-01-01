@@ -505,23 +505,132 @@
   menuToggle?.addEventListener("click", () => setDrawerOpen(!mobileDrawer.classList.contains("is-open")));
   mobileDrawer?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawerOpen(false)));
 
-  /* ---------- 11. Screening Room Video Modal ---------- */
+  /* ---------- 11. Floating Blurred-Backdrop Cinema Screening Room ---------- */
   const modal = document.getElementById("playerModal");
   const modalStage = document.getElementById("modalStage");
   const modalTitle = document.getElementById("modalTitle");
+  const modalKicker = document.getElementById("modalKicker");
+  const modalDesc = document.getElementById("modalDesc");
   const modalClose = document.getElementById("modalClose");
   const modalPrev = document.getElementById("modalPrev");
   const modalNext = document.getElementById("modalNext");
   let activeIndex = -1, lastTrigger = null;
+
+  const ICON_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l10-6.5-10-6.5z"/></svg>';
+  const ICON_PAUSE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zm6.5 0H17v14h-3.5z"/></svg>';
+  const ICON_VOL = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+  const ICON_MUTE = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+  const ICON_FS = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>';
+
+  function fmtTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const m = Math.floor(sec / 60);
+    const s = Math.floor(sec % 60);
+    return `${m}:${String(s).padStart(2, "0")}`;
+  }
+
+  function wireCustomPlayer(box, video) {
+    const playBtn = box.querySelector("[data-cp='play']");
+    const muteBtn = box.querySelector("[data-cp='mute']");
+    const fsBtn = box.querySelector("[data-cp='fs']");
+    const prog = box.querySelector("[data-cp='progress']");
+    const fill = box.querySelector("[data-cp='fill']");
+    const timeEl = box.querySelector("[data-cp='time']");
+    let hideTimer = null;
+
+    const syncPlay = () => {
+      const paused = video.paused;
+      box.classList.toggle("is-paused", paused);
+      if (playBtn) playBtn.innerHTML = paused ? ICON_PLAY : ICON_PAUSE;
+    };
+    const syncMute = () => {
+      if (muteBtn) muteBtn.innerHTML = video.muted ? ICON_MUTE : ICON_VOL;
+    };
+    const syncTime = () => {
+      const dur = video.duration || 0;
+      const pct = dur > 0 ? Math.min(100, (video.currentTime / dur) * 100) : 0;
+      if (fill) fill.style.width = `${pct.toFixed(2)}%`;
+      if (timeEl) timeEl.textContent = `${fmtTime(video.currentTime)} / ${fmtTime(dur)}`;
+    };
+    const bumpUI = () => {
+      box.classList.add("show-ui");
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(() => box.classList.remove("show-ui"), 2200);
+    };
+
+    const togglePlay = () => {
+      if (video.paused) video.play().catch(() => {});
+      else video.pause();
+      bumpUI();
+    };
+    playBtn?.addEventListener("click", (e) => { e.stopPropagation(); togglePlay(); });
+    video.addEventListener("click", togglePlay);
+    muteBtn?.addEventListener("click", (e) => { e.stopPropagation(); video.muted = !video.muted; syncMute(); bumpUI(); });
+    fsBtn?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else (box.requestFullscreen?.() || video.webkitEnterFullscreen?.());
+    });
+    prog?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const r = prog.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      if (video.duration) video.currentTime = ratio * video.duration;
+      bumpUI();
+    });
+    box.addEventListener("pointermove", bumpUI, { passive: true });
+    video.addEventListener("play", syncPlay);
+    video.addEventListener("pause", syncPlay);
+    video.addEventListener("timeupdate", syncTime);
+    video.addEventListener("loadedmetadata", syncTime);
+    video.addEventListener("volumechange", syncMute);
+    syncPlay();
+    syncMute();
+    bumpUI();
+  }
 
   function openModal(id, trigger) {
     const idx = allItems.findIndex((i) => i.id === id);
     if (idx === -1 || !modal) return;
     activeIndex = idx; lastTrigger = trigger || null;
     const item = allItems[idx];
-    if (modalTitle) modalTitle.textContent = item.title || (item.slot ? `${item.category} — ${item.slot}` : item.category);
+    if (modalKicker) modalKicker.textContent = item.category || "";
+    if (modalTitle) modalTitle.textContent = item.title || item.category || "";
+    if (modalDesc) {
+      const desc = item.description || item.caption || "";
+      modalDesc.textContent = desc;
+      modalDesc.style.display = desc ? "" : "none";
+    }
     const cls = item.aspect === "9:16" ? "is-9-16" : "is-16-9";
-    if (modalStage) modalStage.innerHTML = `<div class="modal-player-box ${cls}"><video controls autoplay playsinline poster="${item.posterSrc || ""}"><source src="${item.videoSrc || ""}" type="video/mp4" /></video></div>`;
+    if (modalStage) {
+      modalStage.innerHTML = `
+        <div class="modal-player-box ${cls}">
+          <video autoplay playsinline preload="auto" poster="${item.posterSrc || ""}">
+            <source src="${item.videoSrc || ""}" type="video/mp4" />
+          </video>
+          <div class="cp-controls">
+            <div class="cp-progress" data-cp="progress" role="slider" aria-label="Seek video">
+              <div class="cp-track"><div class="cp-fill" data-cp="fill"></div></div>
+            </div>
+            <div class="cp-row">
+              <div class="cp-left">
+                <button type="button" class="cp-btn" data-cp="play" aria-label="Play or pause">${ICON_PAUSE}</button>
+                <span class="cp-time" data-cp="time">0:00 / 0:00</span>
+              </div>
+              <div class="cp-right">
+                <button type="button" class="cp-btn" data-cp="mute" aria-label="Mute or unmute">${ICON_VOL}</button>
+                <button type="button" class="cp-btn" data-cp="fs" aria-label="Fullscreen">${ICON_FS}</button>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      const box = modalStage.querySelector(".modal-player-box");
+      const vid = modalStage.querySelector("video");
+      if (box && vid) {
+        wireCustomPlayer(box, vid);
+        vid.play().catch(() => {});
+      }
+    }
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden", "false");
     document.body.classList.add("modal-open");
@@ -545,7 +654,9 @@
   modalClose?.addEventListener("click", closeModal);
   modalPrev?.addEventListener("click", () => stepModal(-1));
   modalNext?.addEventListener("click", () => stepModal(1));
-  modal?.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  modal?.addEventListener("click", (e) => {
+    if (e.target === modal || e.target === modalStage || e.target.classList?.contains("cinema-shell")) closeModal();
+  });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { closeModal(); setDrawerOpen(false); }
     else if (modal?.classList.contains("is-open")) {
