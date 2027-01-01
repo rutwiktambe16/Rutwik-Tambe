@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#070709" />
+  <title>Rutwik Tambe — AI Artist &amp; Creative Director</title>
+  <meta
+    name="description"
+    content="Rutwik Tambe is a Mumbai-based AI Artist, Creative Director, and Motion Graphic Designer directing AI films, motion graphics, and commercial ads for international clients."
+  />
+
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-loading">
+  <!-- Full-Screen Camera Viewfinder Opening Slate -->
+  <div class="studio-opener" id="studioOpener" aria-hidden="true">
+    <div class="cam-frame">
+      <span class="cam-corner cc-tl"></span>
+      <span class="cam-corner cc-tr"></span>
+      <span class="cam-corner cc-bl"></span>
+      <span class="cam-corner cc-br"></span>
+
+      <div class="cam-bar cam-bar-top">
+        <span class="cam-rec"><i class="rec-dot"></i> REC</span>
+        <span class="cam-right">MUMBAI, IN</span>
+      </div>
+
+      <div class="cam-center">
+        <div class="cam-emblem">
+          <svg class="cam-ring" viewBox="0 0 128 128" fill="none" aria-hidden="true">
+            <circle class="cam-ring-track" cx="64" cy="64" r="59" />
+            <circle class="cam-ring-draw" cx="64" cy="64" r="59" />
+          </svg>
+          <span class="cam-mono">RT</span>
+        </div>
+      </div>
+
+      <div class="cam-bar cam-bar-bottom">
+        <span>24 FPS</span>
+        <span class="cam-cross" aria-hidden="true">+</span>
+        <span>16:9</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Viewfinder Cursor (REC / PLAY — Approved) -->
+  <div class="vf-cursor" id="vfCursor" aria-hidden="true">
+    <span class="vfc-corner tl"></span>
+    <span class="vfc-corner tr"></span>
+    <span class="vfc-corner bl"></span>
+    <span class="vfc-corner br"></span>
+    <span class="vfc-rec"><i class="rec-dot"></i> REC</span>
+    <span class="vfc-play">PLAY</span>
+  </div>
+
+  <div class="cursor-spotlight" id="cursorSpotlight" aria-hidden="true"></div>
+  <!-- Subtle Right-Edge Reel Chapter Minimap -->
+  <nav class="reel-minimap" id="reelMinimap" aria-label="Page sections">
+    <a href="#hero" class="mm-dot is-active" data-section="hero" title="Top"></a>
+    <a href="#premiere" class="mm-dot" data-section="premiere" title="Pujo Elo"></a>
+    <a href="#ai-motion" class="mm-dot" data-section="ai-motion" title="AI Motion Graphics"></a>
+    <a href="#ai-films" class="mm-dot" data-section="ai-films" title="AI Films"></a>
+    <a href="#ai-ads" class="mm-dot" data-section="ai-ads" title="AI Ads"></a>
+    <a href="#services" class="mm-dot" data-section="services" title="Services"></a>
+    <a href="#about" class="mm-dot" data-section="about" title="About"></a>
+    <a href="#contact" class="mm-dot" data-section="contact" title="Contact"></a>
+  </nav>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress-bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#hero" class="brand-mark cursor-target" aria-label="Rutwik Tambe — Back to top">
+        <span class="brand-monogram">RT</span>
+        <span class="brand-name">Rutwik Tambe</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Primary navigation">
+        <a href="#premiere" class="cursor-target">Project</a>
+        <a href="#ai-motion" class="cursor-target">AI Motion Graphics</a>
+        <a href="#ai-films" class="cursor-target">AI Films</a>
+        <a href="#ai-ads" class="cursor-target">AI Ads</a>
+        <a href="#services" class="cursor-target">Services</a>
+        <a href="#about" class="cursor-target">About</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="availability-pill">
+          <i class="rec-dot gold-dot" aria-hidden="true"></i>
+          <span>Open Worldwide</span>
+        </span>
+        <a href="#contact" class="btn btn-sm btn-gold magnetic cursor-target header-cta">Let's Talk</a>
+        <button class="menu-toggle cursor-target" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileDrawer">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <div class="mobile-drawer-inner">
+      <p class="slate-label">MENU</p>
+      <nav class="mobile-nav" aria-label="Mobile navigation">
+        <a href="#premiere">Project</a>
+        <a href="#ai-motion">AI Motion Graphics</a>
+        <a href="#ai-films">AI Films</a>
+        <a href="#ai-ads">AI Ads</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="mobile-drawer-footer">
+        <p class="slate-label"><i class="rec-dot gold-dot"></i> OPEN FOR INTERNATIONAL FREELANCE</p>
+        <p class="mobile-location">Mumbai, India · Working Worldwide</p>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- ================================================================
+         01. HERO (Approved)
+         ================================================================ -->
+    <section class="hero" id="hero">
+      <div class="hero-video-bg" aria-hidden="true">
+        <video
+          src="assets/videos/pujo-elo.mp4"
+          poster="assets/posters/pujo-elo.jpg"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="metadata"
+        ></video>
+        <div class="hero-video-scrim"></div>
+      </div>
+
+      <div class="container hero-container">
+        <div class="hero-top-meta">
+          <span class="slate-label">
+            <i class="rec-dot" aria-hidden="true"></i>
+            MUMBAI, INDIA · WORKING WORLDWIDE
+          </span>
+          <span class="slate-label slate-label-right">AI FILM DIRECTION</span>
+        </div>
+
+        <div class="hero-center">
+          <div class="hero-role-roller" aria-live="polite">
+            <span class="roller-prefix" id="rollerPrefix">I am an</span>
+            <span class="roller-window" id="rollerWindow">
+              <span class="roller-track" id="rollerTrack">
+                <span>AI Artist</span>
+                <span>Creative Director</span>
+                <span>Motion Graphic Designer</span>
+                <span>Video Editor</span>
+              </span>
+              <span class="roller-underline" id="rollerUnderline" aria-hidden="true"></span>
+            </span>
+          </div>
+
+          <h1 class="hero-name" id="heroName" data-split="chars" aria-label="Rutwik Tambe">
+            <span class="name-line">Rutwik</span>
+            <span class="name-line name-line-gold">Tambe</span>
+          </h1>
+
+          <p class="hero-lead">
+            I direct <em>story-led</em> films for brands around the world.
+          </p>
+
+          <div class="hero-actions">
+            <button class="btn btn-gold magnetic cursor-play media-trigger" type="button" data-player-id="pujo-elo">
+              <span>Watch Pujo Elo</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M8 5.5v13l10-6.5-10-6.5z" />
+              </svg>
+            </button>
+            <a href="#contact" class="btn btn-glass magnetic cursor-target">
+              <span>Let's Work Together</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="hero-bottom-meta">
+          <span class="slate-label">AI FILMS · MOTION GRAPHICS · AI ADS</span>
+          <a href="#premiere" class="scroll-indicator cursor-target" aria-label="Scroll to explore">
+            <span>SCROLL</span>
+            <span class="scroll-line"><i></i></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Giant Kinetic Marquee -->
+    <div class="giant-marquee" aria-hidden="true">
+      <div class="giant-marquee-track">
+        <span class="gm-solid">Rutwik Tambe</span><span class="gm-star">✦</span>
+        <span class="gm-outline">AI Motion Graphics</span><span class="gm-star">✦</span>
+        <span class="gm-solid">AI Films</span><span class="gm-star">✦</span>
+        <span class="gm-outline">AI Ads</span><span class="gm-star">✦</span>
+        <span class="gm-solid">Rutwik Tambe</span><span class="gm-star">✦</span>
+        <span class="gm-outline">AI Motion Graphics</span><span class="gm-star">✦</span>
+        <span class="gm-solid">AI Films</span><span class="gm-star">✦</span>
+        <span class="gm-outline">AI Ads</span><span class="gm-star">✦</span>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         02. PUJO ELO (Approved)
+         ================================================================ -->
+    <section class="premiere-section" id="premiere">
+      <div class="premiere-aura" aria-hidden="true"></div>
+      <div class="container premiere-wrap clip-reveal">
+        <div class="premiere-header">
+          <h2 class="cat-title scrub-title" data-split="chars">Featured <em>Project</em></h2>
+          <p class="premiere-meta-tag">Official Project <span aria-hidden="true">|</span> Durga Puja Music Film</p>
+          <p class="premiere-desc">
+            An official Durga Puja music film built around a Bengali song and its related visuals. It celebrates homecoming, devotion and the festive spirit through a beautiful animated cinematic world.
+          </p>
+        </div>
+
+        <button
+          class="premiere-screen hover-video-card media-trigger cursor-play tilt-card"
+          type="button"
+          data-player-id="pujo-elo"
+          aria-label="Watch Pujo Elo"
+        >
+          <span class="card-glare" aria-hidden="true"></span>
+          <span class="vf vf-tl" aria-hidden="true"></span>
+          <span class="vf vf-tr" aria-hidden="true"></span>
+          <span class="vf vf-bl" aria-hidden="true"></span>
+          <span class="vf vf-br" aria-hidden="true"></span>
+          <img src="assets/posters/pujo-elo.jpg" alt="Pujo Elo" loading="eager" decoding="sync" />
+          <video class="hover-preview-video" src="assets/videos/pujo-elo.mp4" muted loop playsinline preload="none"></video>
+          <div class="premiere-scrim"></div>
+          <div class="premiere-caption">
+            <h3 class="premiere-title">Pujo Elo</h3>
+            <span class="watch-pill">Watch Full Film ↗</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         03. AI MOTION GRAPHICS — Full-Width Suite + One-Line Caption + Animated Accordion Strip
+         ================================================================ -->
+    <section class="category-section motion-monitor-section" id="ai-motion">
+      <div class="monitor-ambient" id="monitorAmbient" aria-hidden="true"></div>
+      <div class="container">
+        <div class="motion-top-stack">
+          <div class="motion-header-row">
+            <h2 class="cat-title scrub-title" data-split="chars">AI Motion <em>Graphics</em></h2>
+            <div class="monitor-nav-arrows">
+              <button class="circle-arrow cursor-target" type="button" id="motionPrev" aria-label="Previous clip">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7" /></svg>
+              </button>
+              <span class="monitor-counter" id="motionCounter">01 / 04</span>
+              <button class="circle-arrow cursor-target" type="button" id="motionNext" aria-label="Next clip">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <p class="motion-dynamic-caption motion-oneline" id="motionCaption">
+            Concept animated explainers, kinetic typography, and UI-motion films that turn complex ideas into clear, watchable stories.
+          </p>
+        </div>
+
+        <div class="monitor-shell clip-reveal">
+          <button
+            class="monitor-screen media-trigger cursor-play"
+            type="button"
+            id="motionScreenBtn"
+            data-player-id="claude-ai"
+            aria-label="Watch active AI Motion Graphics video with sound"
+          >
+            <span class="vf vf-tl" aria-hidden="true"></span>
+            <span class="vf vf-tr" aria-hidden="true"></span>
+            <span class="vf vf-bl" aria-hidden="true"></span>
+            <span class="vf vf-br" aria-hidden="true"></span>
+
+            <video
+              id="motionMainVideo"
+              src="assets/videos/claude-ai.mp4"
+              poster="assets/posters/claude-ai.jpg"
+              autoplay
+              muted
+              loop
+              playsinline
+              preload="metadata"
+            ></video>
+            <div class="monitor-wipe" id="motionWipe" aria-hidden="true"></div>
+            <div class="monitor-scrim"></div>
+
+            <div class="monitor-hud">
+              <span class="monitor-rec"><i class="rec-dot"></i> REEL <span id="motionSlotLabel">01</span></span>
+              <span class="watch-pill">Watch With Sound ↗</span>
+            </div>
+          </button>
+
+          <div class="motion-clip-bar" id="motionClipBar" aria-live="polite">
+            <h3 class="motion-clip-title" id="motionClipTitle">Claude AI</h3>
+            <p class="motion-clip-desc" id="motionClipDesc">
+              An informative motion graphics film explaining a Claude AI feature in a simple visual way. Clean interface animation and clear storytelling make the feature easy to understand in seconds.
+            </p>
+          </div>
+
+          <div class="filmstrip-accordion" role="tablist" aria-label="Switch AI Motion Graphics clips">
+            <button class="acc-cell is-active cursor-target" type="button" data-motion-idx="0" role="tab" aria-selected="true" aria-label="Claude AI" style="--tile-glow: rgba(218, 108, 66, 0.7)">
+              <img src="assets/posters/claude-ai.jpg" alt="Claude AI" loading="eager" decoding="sync" />
+              <span class="acc-scrim"></span>
+              <span class="acc-num">01</span>
+              <span class="acc-live"><i class="rec-dot gold-dot"></i></span>
+              <span class="acc-beam"></span>
+            </button>
+            <button class="acc-cell cursor-target" type="button" data-motion-idx="1" role="tab" aria-selected="false" aria-label="OTTplay" style="--tile-glow: rgba(164, 92, 255, 0.7)">
+              <img src="assets/posters/ott-play.jpg" alt="OTTplay" loading="eager" decoding="sync" />
+              <span class="acc-scrim"></span>
+              <span class="acc-num">02</span>
+              <span class="acc-live"><i class="rec-dot gold-dot"></i></span>
+              <span class="acc-beam"></span>
+            </button>
+            <button class="acc-cell cursor-target" type="button" data-motion-idx="2" role="tab" aria-selected="false" aria-label="Toing" style="--tile-glow: rgba(255, 46, 136, 0.7)">
+              <img src="assets/posters/toing.jpg" alt="Toing" loading="eager" decoding="sync" />
+              <span class="acc-scrim"></span>
+              <span class="acc-num">03</span>
+              <span class="acc-live"><i class="rec-dot gold-dot"></i></span>
+              <span class="acc-beam"></span>
+            </button>
+            <button class="acc-cell cursor-target" type="button" data-motion-idx="3" role="tab" aria-selected="false" aria-label="Atomic Habits" style="--tile-glow: rgba(255, 145, 48, 0.7)">
+              <img src="assets/posters/atomic-habits.jpg" alt="Atomic Habits" loading="eager" decoding="sync" />
+              <span class="acc-scrim"></span>
+              <span class="acc-num">04</span>
+              <span class="acc-live"><i class="rec-dot gold-dot"></i></span>
+              <span class="acc-beam"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         04. AI FILMS — Alternating Editorial Cinema Spread with Descriptions
+         ================================================================ -->
+    <section class="category-section gallery-films-section" id="ai-films">
+      <div class="films-ambient-lights" aria-hidden="true"></div>
+      <div class="films-grid-overlay" aria-hidden="true"></div>
+      <div class="films-kinetic-backdrop" aria-hidden="true">
+        <div class="films-marquee row-1">
+          <span>AI FILMS</span><i>✦</i><span>STORY-LED</span><i>✦</i><span>AI FILMS</span><i>✦</i><span>STORY-LED</span><i>✦</i>
+          <span>AI FILMS</span><i>✦</i><span>STORY-LED</span><i>✦</i><span>AI FILMS</span><i>✦</i><span>STORY-LED</span><i>✦</i>
+        </div>
+        <div class="films-marquee row-2">
+          <span>SHORT CINEMA</span><i>✦</i><span>DIRECTION</span><i>✦</i><span>SHORT CINEMA</span><i>✦</i><span>DIRECTION</span><i>✦</i>
+          <span>SHORT CINEMA</span><i>✦</i><span>DIRECTION</span><i>✦</i><span>SHORT CINEMA</span><i>✦</i><span>DIRECTION</span><i>✦</i>
+        </div>
+        <div class="films-marquee row-3">
+          <span>CHARACTER</span><i>✦</i><span>PACING</span><i>✦</i><span>AI FILMS</span><i>✦</i><span>STORY</span><i>✦</i>
+          <span>CHARACTER</span><i>✦</i><span>PACING</span><i>✦</i><span>AI FILMS</span><i>✦</i><span>STORY</span><i>✦</i>
+        </div>
+      </div>
+      <div class="container">
+        <div class="cat-header films-spread-header">
+          <h2 class="cat-title scrub-title" data-split="chars">AI <em>Films</em></h2>
+          <p class="films-header-lead reveal-up">
+            Official story-led short films directed shot by shot, consistent characters, real emotion, cinema without a camera crew.
+          </p>
+        </div>
+
+        <div class="films-editorial-spread">
+          <!-- Feature Row 01: The Midnight Stalkers -->
+          <article class="film-feature-row row-left-media">
+            <div class="film-media-wrap glow-wrap card-left">
+              <div class="film-card-aura aura-gold" aria-hidden="true"></div>
+              <button
+                class="screening-frame frame-gold hover-video-card media-trigger cursor-play tilt-card"
+                type="button"
+                data-player-id="ai-film-01"
+                aria-label="Watch The Midnight Stalkers"
+              >
+                <span class="card-glare" aria-hidden="true"></span>
+                <span class="vf vf-tl" aria-hidden="true"></span>
+                <span class="vf vf-tr" aria-hidden="true"></span>
+                <span class="vf vf-bl" aria-hidden="true"></span>
+                <span class="vf vf-br" aria-hidden="true"></span>
+                <img src="assets/posters/ai-film-01.jpg" alt="The Midnight Stalkers" loading="eager" decoding="sync" />
+                <video class="hover-preview-video" src="assets/videos/ai-film-01.mp4" muted loop playsinline preload="none"></video>
+                <div class="screening-scrim"></div>
+                <span class="poster-title-stamp">The Midnight Stalkers</span>
+              </button>
+            </div>
+
+            <div class="film-editorial-copy reveal-up">
+              <span class="film-giant-num" aria-hidden="true">01</span>
+              <h3 class="film-feature-title">The Midnight Stalkers</h3>
+              <p class="film-feature-desc">
+                An awareness AI film created for Narayana Health for the #SaveTheOrderPaglus campaign. It reminds people to avoid overeating and make healthier choices for better health.
+              </p>
+              <button class="btn btn-glass magnetic cursor-play media-trigger" type="button" data-player-id="ai-film-01">
+                <span>Watch Film</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5z" /></svg>
+              </button>
+            </div>
+          </article>
+
+          <!-- Feature Row 02: The Season's Stockpilers -->
+          <article class="film-feature-row row-right-media">
+            <div class="film-editorial-copy align-right reveal-up">
+              <span class="film-giant-num" aria-hidden="true">02</span>
+              <h3 class="film-feature-title">The Season's Stockpilers</h3>
+              <p class="film-feature-desc">
+                A festive awareness AI film created for Narayana Health as part of the #SaveTheOrderPaglus campaign. It shows how celebration season stocking and snacking can quietly become overeating, and why mindful eating matters for health.
+              </p>
+              <button class="btn btn-glass magnetic cursor-play media-trigger" type="button" data-player-id="ai-film-02">
+                <span>Watch Film</span>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10-6.5-10-6.5z" /></svg>
+              </button>
+            </div>
+
+            <div class="film-media-wrap glow-wrap card-right">
+              <div class="film-card-aura aura-rose" aria-hidden="true"></div>
+              <button
+                class="screening-frame frame-rose hover-video-card media-trigger cursor-play tilt-card"
+                type="button"
+                data-player-id="ai-film-02"
+                aria-label="Watch The Season's Stockpilers"
+              >
+                <span class="card-glare" aria-hidden="true"></span>
+                <span class="vf vf-tl" aria-hidden="true"></span>
+                <span class="vf vf-tr" aria-hidden="true"></span>
+                <span class="vf vf-bl" aria-hidden="true"></span>
+                <span class="vf vf-br" aria-hidden="true"></span>
+                <img src="assets/posters/ai-film-02.jpg" alt="The Season's Stockpilers" loading="eager" decoding="sync" />
+                <video class="hover-preview-video" src="assets/videos/ai-film-02.mp4" muted loop playsinline preload="none"></video>
+                <div class="screening-scrim"></div>
+                <span class="poster-title-stamp">The Season's Stockpilers</span>
+              </button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         05. AI ADS — Asymmetric Left/Right Spread + Kinetic DENVER Backdrop
+         ================================================================ -->
+    <section class="category-section ai-ads-section" id="ai-ads">
+      <div class="ads-studio-light" aria-hidden="true"></div>
+      <div class="ads-kinetic-backdrop" aria-hidden="true">
+        <div class="denver-marquee row-1">
+          <span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i>
+          <span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i>
+        </div>
+        <div class="denver-marquee row-2">
+          <span>DENVER</span><i>✦</i><span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i>
+          <span>DENVER</span><i>✦</i><span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i>
+        </div>
+        <div class="denver-marquee row-3">
+          <span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i>
+          <span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i><span>HAMILTON</span><i>✦</i><span>DENVER</span><i>✦</i>
+        </div>
+      </div>
+      <div class="ads-floor-glow" aria-hidden="true"></div>
+
+      <div class="container">
+        <div class="cat-header films-spread-header ads-header-row">
+          <h2 class="cat-title scrub-title" data-split="chars">AI <em>Ads</em></h2>
+          <p class="films-header-lead reveal-up">
+            Concept cinematic product and brand commercials that make your product the hero, premium look, AI speed.
+          </p>
+        </div>
+
+        <article class="ads-monolith-card reveal-up">
+          <div class="ads-monolith-copy">
+            <div class="denver-logo-lockup" aria-label="Denver Hamilton emblem">
+              <svg class="denver-crest-svg" viewBox="0 0 180 128" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Denver logo">
+                <defs>
+                  <linearGradient id="denverGold" x1="0" y1="0" x2="180" y2="128" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#fff4d1" />
+                    <stop offset="50%" stop-color="#e8bc5c" />
+                    <stop offset="100%" stop-color="#b88424" />
+                  </linearGradient>
+                </defs>
+                <!-- Left laurel branch -->
+                <path d="M90 88 C62 84 44 64 44 40 C44 26 50 16 58 10" stroke="url(#denverGold)" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
+                <g fill="url(#denverGold)">
+                  <ellipse cx="47" cy="24" rx="5.5" ry="2.6" transform="rotate(-55 47 24)" />
+                  <ellipse cx="56" cy="18" rx="5.2" ry="2.4" transform="rotate(-25 56 18)" />
+                  <ellipse cx="41" cy="36" rx="6" ry="2.6" transform="rotate(-70 41 36)" />
+                  <ellipse cx="51" cy="34" rx="5.5" ry="2.4" transform="rotate(-18 51 34)" />
+                  <ellipse cx="41" cy="49" rx="6.2" ry="2.6" transform="rotate(-85 41 49)" />
+                  <ellipse cx="52" cy="47" rx="5.5" ry="2.4" transform="rotate(-10 52 47)" />
+                  <ellipse cx="46" cy="62" rx="6" ry="2.6" transform="rotate(65 46 62)" />
+                  <ellipse cx="56" cy="59" rx="5.5" ry="2.4" transform="rotate(14 56 59)" />
+                  <ellipse cx="56" cy="73" rx="6" ry="2.6" transform="rotate(48 56 73)" />
+                  <ellipse cx="66" cy="70" rx="5.4" ry="2.4" transform="rotate(24 66 70)" />
+                  <ellipse cx="70" cy="82" rx="5.8" ry="2.5" transform="rotate(26 70 82)" />
+                  <ellipse cx="79" cy="78" rx="5" ry="2.2" transform="rotate(10 79 78)" />
+                </g>
+                <!-- Right laurel branch (mirrored) -->
+                <g transform="translate(180 0) scale(-1 1)">
+                  <path d="M90 88 C62 84 44 64 44 40 C44 26 50 16 58 10" stroke="url(#denverGold)" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
+                  <g fill="url(#denverGold)">
+                    <ellipse cx="47" cy="24" rx="5.5" ry="2.6" transform="rotate(-55 47 24)" />
+                    <ellipse cx="56" cy="18" rx="5.2" ry="2.4" transform="rotate(-25 56 18)" />
+                    <ellipse cx="41" cy="36" rx="6" ry="2.6" transform="rotate(-70 41 36)" />
+                    <ellipse cx="51" cy="34" rx="5.5" ry="2.4" transform="rotate(-18 51 34)" />
+                    <ellipse cx="41" cy="49" rx="6.2" ry="2.6" transform="rotate(-85 41 49)" />
+                    <ellipse cx="52" cy="47" rx="5.5" ry="2.4" transform="rotate(-10 52 47)" />
+                    <ellipse cx="46" cy="62" rx="6" ry="2.6" transform="rotate(65 46 62)" />
+                    <ellipse cx="56" cy="59" rx="5.5" ry="2.4" transform="rotate(14 56 59)" />
+                    <ellipse cx="56" cy="73" rx="6" ry="2.6" transform="rotate(48 56 73)" />
+                    <ellipse cx="66" cy="70" rx="5.4" ry="2.4" transform="rotate(24 66 70)" />
+                    <ellipse cx="70" cy="82" rx="5.8" ry="2.5" transform="rotate(26 70 82)" />
+                    <ellipse cx="79" cy="78" rx="5" ry="2.2" transform="rotate(10 79 78)" />
+                  </g>
+                </g>
+                <!-- Crossed bottom stems -->
+                <path d="M84 87 L98 94 M96 87 L82 94" stroke="url(#denverGold)" stroke-width="1.6" stroke-linecap="round" />
+                <!-- Center serif D -->
+                <text x="90" y="61" text-anchor="middle" fill="url(#denverGold)" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="600">D</text>
+                <!-- DENVER wordmark -->
+                <text x="90" y="117" text-anchor="middle" fill="url(#denverGold)" font-family="'Clash Display', 'DM Sans', sans-serif" font-size="22" font-weight="700" letter-spacing="6.5">DENVER</text>
+              </svg>
+              <span class="denver-logo-rule" aria-hidden="true"></span>
+            </div>
+
+            <span class="ads-kicker">Fragrance Commercial</span>
+            <h3 class="film-feature-title ads-title-pop">Denver Perfume</h3>
+            <p class="ads-highlight-desc">
+              A cinematic commercial created to reveal a Denver perfume with a premium and elegant mood. Dramatic visuals, rich light and a strong product hero moment make the fragrance feel luxurious.
+            </p>
+            <div class="ads-cta-row">
+              <button class="btn btn-gold magnetic cursor-play media-trigger" type="button" data-player-id="perfume-ad">
+                <span>Watch Commercial</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.5v13l10-6.5-10-6.5z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="ads-monolith-media glow-wrap">
+            <div class="film-card-aura aura-emerald" aria-hidden="true"></div>
+            <button
+              class="screening-frame frame-emerald hover-video-card media-trigger cursor-play tilt-card ads-bottle-frame"
+              type="button"
+              data-player-id="perfume-ad"
+              aria-label="Watch Denver Perfume Ad"
+            >
+              <span class="card-glare" aria-hidden="true"></span>
+              <span class="ads-sweep" aria-hidden="true"></span>
+              <span class="vf vf-tl" aria-hidden="true"></span>
+              <span class="vf vf-tr" aria-hidden="true"></span>
+              <span class="vf vf-bl" aria-hidden="true"></span>
+              <span class="vf vf-br" aria-hidden="true"></span>
+              <video
+                class="ads-live-video"
+                src="assets/videos/perfume-ad-preview.mp4"
+                poster="assets/posters/perfume-ad.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                preload="auto"
+              ></video>
+              <div class="screening-scrim"></div>
+              <span class="poster-title-stamp">Denver Perfume</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Scrolling Marquee -->
+    <div class="cinema-marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+        <span>AI Films</span><i class="marquee-dot"></i>
+        <span>AI Ads</span><i class="marquee-dot"></i>
+        <span>Creative Direction</span><i class="marquee-dot"></i>
+        <span>AI Motion Graphics</span><i class="marquee-dot"></i>
+        <span>AI Films</span><i class="marquee-dot"></i>
+        <span>AI Ads</span><i class="marquee-dot"></i>
+        <span>Creative Direction</span><i class="marquee-dot"></i>
+      </div>
+    </div>
+
+    <!-- ================================================================
+         06. SERVICES (Approved)
+         ================================================================ -->
+    <section class="section services-section" id="services">
+      <div class="container">
+        <div class="compact-head">
+          <h2 class="kinetic-heading section-heading" data-split="words">What I Direct <em>For Brands.</em></h2>
+        </div>
+
+        <div class="services-grid">
+          <article class="service-card reveal-up">
+            <h3 class="service-title">AI Brand Films</h3>
+            <p class="service-desc">Story led shorts with emotion, awareness and memorable payoffs.</p>
+          </article>
+          <article class="service-card reveal-up">
+            <h3 class="service-title">Product Commercials</h3>
+            <p class="service-desc">Premium product ads built to make your product command the frame.</p>
+          </article>
+          <article class="service-card reveal-up">
+            <h3 class="service-title">Motion &amp; UI Films</h3>
+            <p class="service-desc">Animated explainers, kinetic typography and sharp interface animation with rhythm.</p>
+          </article>
+          <article class="service-card reveal-up">
+            <h3 class="service-title">Festival &amp; Topical</h3>
+            <p class="service-desc">Fast, culturally rooted social films from 3D to anime.</p>
+          </article>
+          <article class="service-card reveal-up">
+            <h3 class="service-title">Motion Graphics &amp; Editing</h3>
+            <p class="service-desc">AI visuals finished with real design, typography and editing craft.</p>
+          </article>
+          <article class="service-card service-card-gold reveal-up">
+            <p class="toolkit-line">Have a brand film in mind? Let's create something people remember.</p>
+            <a href="#contact" class="text-link cursor-target">START A BRIEF →</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         07. ABOUT ME (AI Artist & Creative Director Focus)
+         ================================================================ -->
+    <section class="section about-section" id="about">
+      <div class="container">
+        <div class="about-layout">
+          <div class="about-portrait-col glow-wrap reveal-up">
+            <div class="piece-aura" aria-hidden="true"></div>
+            <div class="portrait-frame tilt-card">
+              <span class="card-glare" aria-hidden="true"></span>
+              <span class="vf vf-tl" aria-hidden="true"></span>
+              <span class="vf vf-tr" aria-hidden="true"></span>
+              <span class="vf vf-bl" aria-hidden="true"></span>
+              <span class="vf vf-br" aria-hidden="true"></span>
+              <img src="assets/about-portrait.jpg" alt="Rutwik Tambe" id="aboutPortraitImg" loading="eager" decoding="sync" />
+            </div>
+            <div class="portrait-caption">
+              <span>Mumbai</span>
+            </div>
+          </div>
+
+          <div class="about-copy-col reveal-up">
+            <h2 class="about-pullquote kinetic-heading" data-split="words">
+              I direct AI films with a <em>creative director's eye.</em>
+            </h2>
+            <div class="about-body">
+              <p>
+                I'm <strong>Rutwik Tambe</strong>, an <strong>AI Artist, Creative Director, Motion Graphic Designer and Video Editor</strong> based in Mumbai. With a background in writing, poetry and acting, I bring story and performance into every film I direct.
+              </p>
+              <p>
+                Every project starts with script, storyboard and visual direction. I guide AI shot by shot, then finish the film with motion design, typography and editing, so the final work feels cinematic, clear and ready to launch.
+              </p>
+            </div>
+            <div class="about-credentials" aria-label="Experience and qualification">
+              <div class="cred-card is-current">
+                <div class="cred-top">
+                  <span class="cred-name">Liqvd Asia</span>
+                  <span class="cred-dot" aria-hidden="true"></span>
+                </div>
+                <span class="cred-meta">Agency Experience <i>|</i> 2026 to Present</span>
+              </div>
+              <div class="cred-card">
+                <div class="cred-top">
+                  <span class="cred-name">MAAC</span>
+                </div>
+                <span class="cred-meta">Advanced VFX and Animation <i>|</i> 2026</span>
+              </div>
+            </div>
+            <ul class="about-skills-chips" aria-label="Core disciplines">
+              <li><i class="chip-dot" aria-hidden="true"></i>AI Film Direction</li>
+              <li><i class="chip-dot" aria-hidden="true"></i>AI Prompt Engineering</li>
+              <li><i class="chip-dot" aria-hidden="true"></i>Motion Design</li>
+              <li><i class="chip-dot" aria-hidden="true"></i>Video Editing</li>
+              <li><i class="chip-dot" aria-hidden="true"></i>Sound Design</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         08. CONTACT
+         ================================================================ -->
+    <section class="section contact-section" id="contact">
+      <div class="container">
+        <div class="contact-card reveal-up">
+          <div class="contact-glow" aria-hidden="true"></div>
+          <div class="contact-top">
+            <div class="contact-heading-row">
+              <div>
+                <p class="slate-label"><i class="rec-dot gold-dot"></i> BASED IN MUMBAI, INDIA</p>
+                <h2 class="contact-display kinetic-heading" data-split="words">
+                  Have a Brief? <em>Let's Roll.</em>
+                </h2>
+              </div>
+              <a href="mailto:rutwiktambe16@gmail.com" class="magnetic-orb magnetic cursor-target" id="magneticOrb" aria-label="Start a project via email">
+                <span>Let's Work<br />Together</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="contact-grid">
+            <div class="contact-channels">
+              <div class="channel-block">
+                <div class="channel-header">
+                  <span class="slate-label">EMAIL</span>
+                </div>
+                <a href="mailto:rutwiktambe16@gmail.com" class="channel-value cursor-target" id="contactEmailLink">rutwiktambe16@gmail.com</a>
+                <button type="button" class="copy-btn cursor-target" id="copyEmailBtn">
+                  <span id="copyEmailLabel">Copy Address</span>
+                </button>
+              </div>
+              <div class="channel-block">
+                <div class="channel-header">
+                  <span class="slate-label">LINKEDIN</span>
+                </div>
+                <a href="https://linkedin.com/in/rutwik-tambe" target="_blank" rel="noopener noreferrer" class="channel-value cursor-target" id="contactLinkedinLink">
+                  linkedin.com/in/rutwik-tambe
+                </a>
+              </div>
+            </div>
+
+            <form class="brief-form" id="briefForm" novalidate>
+              <div class="form-row">
+                <label class="form-field">
+                  <span class="slate-label">YOUR NAME</span>
+                  <input type="text" name="name" placeholder="Your full name" required />
+                </label>
+                <label class="form-field">
+                  <span class="slate-label">WORK EMAIL</span>
+                  <input type="email" name="email" placeholder="you@company.com" required />
+                </label>
+              </div>
+              <label class="form-field">
+                <span class="slate-label">PROJECT BRIEF</span>
+                <textarea name="message" rows="3" placeholder="Tell me about the film you want to make." required></textarea>
+              </label>
+              <button type="submit" class="btn btn-gold btn-full magnetic cursor-target">
+                <span>Send Brief</span>
+              </button>
+              <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-monogram">RT</span>
+        <span>Rutwik Tambe · Mumbai, India · Working Worldwide</span>
+      </div>
+      <div class="footer-meta">
+        <span>© 2027</span>
+        <a href="#hero" class="back-top cursor-target">Back to Top ↑</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Screening Room Modal -->
+  <div class="modal-backdrop" id="playerModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-shell">
+      <div class="modal-header">
+        <div class="modal-meta-top">
+          <h3 class="modal-header-title" id="modalTitle">AI Motion Graphics</h3>
+        </div>
+        <button type="button" class="modal-close cursor-target" id="modalClose" aria-label="Close">
+          <span>ESC</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="modal-stage" id="modalStage"></div>
+      <div class="modal-footer-nav">
+        <button type="button" class="btn btn-sm btn-glass cursor-target" id="modalPrev">← Previous</button>
+        <button type="button" class="btn btn-sm btn-glass cursor-target" id="modalNext">Next →</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="config.js" defer></script>
+  <script src="script.js" defer></script>
+</body>
+</html>
