@@ -497,6 +497,8 @@ code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.12em 0.42em;
 .ads-title-pop {
   font-size: clamp(2.2rem, 4vw, 3.45rem);
   color: #ffffff;
+  letter-spacing: -0.01em;
+  word-spacing: 0.14em;
   text-shadow: 0 4px 28px rgba(77, 224, 151, 0.28);
   max-width: none;
 }
@@ -527,7 +529,8 @@ code { font-family: var(--font-mono); font-size: 0.85em; padding: 0.12em 0.42em;
   font-size: clamp(1.25rem, 1.9vw, 1.65rem);
   font-weight: 700;
   line-height: 1.02;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
+  word-spacing: 0.1em;
   color: var(--ink);
   text-align: left;
   text-shadow: 0 6px 24px rgba(0, 0, 0, 0.9);
@@ -1063,7 +1066,8 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
   box-shadow: none;
   transition: width 0.72s var(--ease-expo);
 }
-.hero-name { font-family: var(--font-display); font-size: clamp(3.8rem, 11vw, 9.6rem); font-weight: 700; line-height: 0.88; letter-spacing: -0.04em; margin: 0; display: flex; flex-wrap: wrap; column-gap: 0.22em; color: var(--ink); text-shadow: 0 20px 60px rgba(0, 0, 0, 0.65); }
+.hero-name { font-family: var(--font-display); font-size: clamp(3.8rem, 11vw, 9.6rem); font-weight: 700; line-height: 0.88; letter-spacing: -0.04em; margin: 0; display: flex; flex-wrap: wrap; column-gap: 0.24em; color: var(--ink); text-shadow: 0 20px 60px rgba(0, 0, 0, 0.65); }
+.hero-name .split-space { display: none; }
 .name-line-gold .char-inner { background: linear-gradient(135deg, var(--ink) 0%, var(--gold-bright) 55%, var(--gold) 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
 .hero-lead { margin: 0; font-size: clamp(1.15rem, 2.1vw, 1.75rem); color: rgba(246, 242, 234, 0.88); max-width: 34ch; line-height: 1.28; }
 .hero-lead em {
