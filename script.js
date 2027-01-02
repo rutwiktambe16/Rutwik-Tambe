@@ -304,12 +304,70 @@
       });
       btn.addEventListener("pointerleave", () => { btn.style.transform = ""; });
     });
+  }
+
+  /* ---------- 7b. Card Hover & Mobile Scroll/Touch Preview (Pujo Elo, AI Films, Denver Ad) ---------- */
+  const previewCards = [];
+  const playCardPreview = (card, vid) => {
+    if (!vid || card.dataset.previewActive === "1") return;
+    card.dataset.previewActive = "1";
+    vid.muted = true;
+    vid.play()
+      .then(() => {
+        if (card.dataset.previewActive === "1") card.classList.add("is-playing");
+      })
+      .catch(() => {
+        card.dataset.previewActive = "0";
+      });
+  };
+  const stopCardPreview = (card, vid) => {
+    if (!vid) return;
+    card.dataset.previewActive = "0";
+    card.classList.remove("is-playing");
+    vid.pause();
+    try { vid.currentTime = 0; } catch {}
+  };
+  const stopAllCardPreviews = () => {
+    previewCards.forEach(({ card, vid }) => stopCardPreview(card, vid));
+  };
+
+  if (!prefersReduced) {
     document.querySelectorAll(".premiere-screen, .screening-frame").forEach((card) => {
       const vid = card.querySelector(".hover-preview-video");
       if (!vid) return;
-      card.addEventListener("pointerenter", () => { vid.play().then(() => card.classList.add("is-playing")).catch(() => {}); });
-      card.addEventListener("pointerleave", () => { card.classList.remove("is-playing"); vid.pause(); vid.currentTime = 0; });
+      previewCards.push({ card, vid });
+
+      if (hasFinePointer) {
+        // Desktop: exact hover-to-preview from 0:00 (muted), reset to thumbnail on leave
+        card.addEventListener("pointerenter", () => playCardPreview(card, vid));
+        card.addEventListener("pointerleave", () => stopCardPreview(card, vid));
+      } else {
+        // Touch / mobile: also trigger immediately if thumb lands directly on the card
+        card.addEventListener("touchstart", () => playCardPreview(card, vid), { passive: true });
+      }
     });
+
+    // Touch / mobile: auto-preview whichever film/ad card is scrolled into focus
+    if (!hasFinePointer && "IntersectionObserver" in window && previewCards.length) {
+      const cardMap = new Map(previewCards.map((entry) => [entry.card, entry.vid]));
+      const previewObserver = new IntersectionObserver(
+        (entries) => {
+          if (modal?.classList.contains("is-open")) return;
+          entries.forEach((entry) => {
+            const card = entry.target;
+            const vid = cardMap.get(card);
+            if (!vid) return;
+            if (entry.isIntersecting && entry.intersectionRatio >= 0.4) {
+              playCardPreview(card, vid);
+            } else {
+              stopCardPreview(card, vid);
+            }
+          });
+        },
+        { threshold: [0, 0.4, 0.65], rootMargin: "-12% 0px -12% 0px" }
+      );
+      previewCards.forEach(({ card }) => previewObserver.observe(card));
+    }
   }
 
   /* ---------- 8. Smooth Scroll (Lenis) + GSAP ScrollTrigger Choreography ---------- */
@@ -397,7 +455,7 @@
 
   // Auto-pause off-screen looping videos to keep GPU scrolling silky smooth on desktop & mobile
   if ("IntersectionObserver" in window) {
-    const bgTargets = document.querySelectorAll(".hero-video-bg video, #motionScreenBtn, .ads-live-video");
+    const bgTargets = document.querySelectorAll(".hero-video-bg video, #motionScreenBtn");
     const vidObserver = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const el = entry.target;
@@ -721,6 +779,7 @@
   function openModal(id, trigger) {
     const idx = allItems.findIndex((i) => i.id === id);
     if (idx === -1 || !modal) return;
+    stopAllCardPreviews();
     if (activeModalVid) {
       activeModalVid._cpAbort?.abort();
       activeModalVid.pause();
