@@ -2097,6 +2097,9 @@ button:hover .vf { width: 30px; height: 30px; border-color: var(--gold); }
 .form-field input:focus, .form-field textarea:focus { outline: none; border-color: var(--gold); }
 .form-field textarea { resize: vertical; min-height: 92px; }
 .form-status { margin: 0; min-height: 1.2em; font-family: var(--font-sans); font-size: 0.84rem; color: var(--ink-muted); }
+.form-status.is-success { color: #6df0aa; }
+.form-status.is-error { color: #ff8a80; }
+.brief-form button[type="submit"]:disabled { opacity: 0.65; cursor: wait; pointer-events: none; }
 
 .site-footer { border-top: 1px solid var(--line); padding-block: 1.6rem 2rem; }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; }

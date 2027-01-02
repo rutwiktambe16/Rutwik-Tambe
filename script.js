@@ -878,15 +878,75 @@
 
   const briefForm = document.getElementById("briefForm");
   const formStatus = document.getElementById("formStatus");
-  briefForm?.addEventListener("submit", (e) => {
+  const submitBtn = briefForm?.querySelector('button[type="submit"]');
+  const submitLabel = submitBtn?.querySelector("span");
+  const setFormStatus = (text, state = "") => {
+    if (!formStatus) return;
+    formStatus.textContent = text;
+    formStatus.classList.remove("is-success", "is-error");
+    if (state) formStatus.classList.add(`is-${state}`);
+  };
+
+  briefForm?.addEventListener("submit", async (e) => {
     e.preventDefault();
     const d = new FormData(briefForm);
     const name = String(d.get("name") || "").trim();
     const email = String(d.get("email") || "").trim();
     const message = String(d.get("message") || "").trim();
-    if (!name || !email || !message) { if (formStatus) formStatus.textContent = "Please fill in your name, email, and project brief."; return; }
-    const to = config.profile?.email || "your.email@domain.com";
-    window.location.href = `mailto:${to}?subject=${encodeURIComponent(`Film Brief — ${name}`)}&body=${encodeURIComponent(`Hi Rutwik,\n\nName: ${name}\nEmail: ${email}\n\n${message}\n`)}`;
-    if (formStatus) formStatus.textContent = config.profile?.emailIsPlaceholder ? "Opening draft (replace placeholder email in config.js before publishing)." : "Opening your email app…";
+    const honey = String(d.get("_honey") || "").trim();
+    if (honey) return;
+
+    if (!name || !email || !message) {
+      setFormStatus("Please fill in your name, work email, and project brief.", "error");
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setFormStatus("Please enter a valid work email address.", "error");
+      return;
+    }
+
+    const to = config.profile?.email || "rutwiktambe16@gmail.com";
+    const endpoint = `https://formsubmit.co/ajax/${to}`;
+    if (submitBtn) submitBtn.disabled = true;
+    if (submitLabel) submitLabel.textContent = "Sending...";
+    setFormStatus("Sending your brief...");
+
+    try {
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          name,
+          email,
+          message,
+          _subject: `New Project Brief from ${name}`,
+          _replyto: email,
+          _template: "table",
+          _captcha: "false",
+          _honey: honey,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      const ok = res.ok && (data.success === true || data.success === "true");
+      if (!ok) {
+        const msg = String(data.message || "");
+        if (/confirm|activat/i.test(msg)) {
+          setFormStatus("Form needs one-time email activation. Please check rutwiktambe16@gmail.com and try again.", "error");
+        } else {
+          setFormStatus(`Could not send your brief right now. Please try again or email ${to} directly.`, "error");
+        }
+        return;
+      }
+      briefForm.reset();
+      setFormStatus("Brief sent. Thank you. I will reply soon.", "success");
+    } catch {
+      setFormStatus(`Could not send your brief right now. Please check your connection and try again, or email ${to} directly.`, "error");
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
+      if (submitLabel) submitLabel.textContent = "Send Brief";
+    }
   });
 })();
