@@ -893,8 +893,8 @@
     const name = String(d.get("name") || "").trim();
     const email = String(d.get("email") || "").trim();
     const message = String(d.get("message") || "").trim();
-    const honey = String(d.get("_honey") || "").trim();
-    if (honey) return;
+    const botcheck = d.get("botcheck");
+    if (botcheck) return;
 
     if (!name || !email || !message) {
       setFormStatus("Please fill in your name, work email, and project brief.", "error");
@@ -906,44 +906,40 @@
     }
 
     const to = config.profile?.email || "rutwiktambe16@gmail.com";
-    const endpoint = `https://formsubmit.co/ajax/${to}`;
+    const accessKey = String(d.get("access_key") || "c148f701-d7b8-4495-8798-50ecc4b44ae8").trim();
     if (submitBtn) submitBtn.disabled = true;
     if (submitLabel) submitLabel.textContent = "Sending...";
     setFormStatus("Sending your brief...");
 
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",
         },
         body: JSON.stringify({
+          access_key: accessKey,
+          subject: `New Project Brief from ${name}`,
+          from_name: "Rutwik Tambe Portfolio",
           name,
           email,
+          replyto: email,
           message,
-          _subject: `New Project Brief from ${name}`,
-          _replyto: email,
-          _template: "table",
-          _captcha: "false",
-          _honey: honey,
         }),
       });
       const data = await res.json().catch(() => ({}));
-      const ok = res.ok && (data.success === true || data.success === "true");
-      if (!ok) {
-        const msg = String(data.message || "");
-        if (/confirm|activat/i.test(msg)) {
-          setFormStatus("Form needs one-time email activation. Please check rutwiktambe16@gmail.com and try again.", "error");
-        } else {
-          setFormStatus(`Could not send your brief right now. Please try again or email ${to} directly.`, "error");
-        }
+      if (!res.ok || !data.success) {
+        setFormStatus(
+          data.message || `Could not send your brief right now. Please try again or email ${to} directly.`,
+          "error"
+        );
         return;
       }
       briefForm.reset();
       setFormStatus("Brief sent. Thank you. I will reply soon.", "success");
     } catch {
-      setFormStatus(`Could not send your brief right now. Please check your connection and try again, or email ${to} directly.`, "error");
+      setFormStatus(`Could not send your brief right now. Please try again or email ${to} directly.`, "error");
     } finally {
       if (submitBtn) submitBtn.disabled = false;
       if (submitLabel) submitLabel.textContent = "Send Brief";
