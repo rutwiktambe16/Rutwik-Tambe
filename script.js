@@ -920,12 +920,13 @@
         },
         body: JSON.stringify({
           access_key: accessKey,
-          subject: `New Project Brief from ${name}`,
-          from_name: "Rutwik Tambe Portfolio",
-          name,
-          email,
+          from_name: "Project Inquiry",
+          subject: `${name} - Project Brief`,
           replyto: email,
-          message,
+          Client_Name: name,
+          email,
+          Project_Brief: message,
+          Source: "rutwik-tambe.vercel.app",
         }),
       });
       const data = await res.json().catch(() => ({}));
